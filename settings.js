@@ -64,7 +64,7 @@
 
   // ---------- drawing each section ----------
   function renderAll() {
-    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderVerses(); renderCalendars(); renderLinks();
+    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderCalendars(); renderLinks();
   }
 
   function seg(id, value, onPick) {
@@ -126,17 +126,16 @@
     $('banner-remove').style.display = bannerUrl ? '' : 'none';
   }
 
-  function renderVerses() {
-    $('verses').innerHTML = s.verses.map((v, i) =>
-      `<div class="verse" data-i="${i}"><textarea>${RTC.esc(v.text)}</textarea><input type="text" value="${RTC.esc(v.ref)}">` +
-      `<button class="icon" aria-label="Remove verse"><i class="ti ti-trash"></i></button></div>`).join('');
-    $('verses').querySelectorAll('.verse').forEach((row) => {
+  function renderValues() {
+    $('values').innerHTML = s.coreValues.map((v, i) =>
+      `<div class="value-row" data-i="${i}"><input type="text" value="${RTC.esc(v)}">` +
+      `<button class="icon" aria-label="Remove value"><i class="ti ti-trash"></i></button></div>`).join('');
+    $('values').querySelectorAll('.value-row').forEach((row) => {
       const i = +row.dataset.i;
-      row.querySelector('textarea').oninput = (e) => { s.verses[i].text = e.target.value; changed(); };
-      row.querySelector('input').oninput = (e) => { s.verses[i].ref = e.target.value; changed(); };
-      row.querySelector('.icon').onclick = () => { s.verses.splice(i, 1); renderVerses(); changed(); };
+      row.querySelector('input').oninput = (e) => { s.coreValues[i] = e.target.value; changed(); };
+      row.querySelector('.icon').onclick = () => { s.coreValues.splice(i, 1); renderValues(); changed(); };
     });
-    seg('verse-rotation', s.verseRotation, (v) => { s.verseRotation = v; });
+    seg('value-rotation', s.valueRotation, (v) => { s.valueRotation = v; });
   }
 
   function renderCalendars() {
@@ -200,7 +199,7 @@
   // ---------- save ----------
   async function save() {
     s.colorRules = s.colorRules.filter((r) => r.word.trim());
-    s.verses = s.verses.filter((v) => v.text.trim());
+    s.coreValues = s.coreValues.map((v) => v.trim()).filter(Boolean);
     $('save').disabled = true;
     setStatus('Saving…', '');
     try {
@@ -223,12 +222,14 @@
   $('banner-upload').onclick = () => $('banner-file').click();
   $('banner-file').onchange = (e) => { if (e.target.files[0]) uploadBanner(e.target.files[0]); e.target.value = ''; };
   $('banner-remove').onclick = removeBanner;
-  $('verse-add').onclick = () => {
-    const text = $('verse-text').value.trim(), ref = $('verse-ref').value.trim();
-    if (!text || !ref) { setStatus('Add both the verse and the reference.', 'err'); return; }
-    s.verses.push({ text, ref }); $('verse-text').value = ''; $('verse-ref').value = '';
-    renderVerses(); changed();
+  const addValue = () => {
+    const v = $('value-new').value.trim();
+    if (!v) return;
+    s.coreValues.push(v); $('value-new').value = '';
+    renderValues(); changed();
   };
+  $('value-add').onclick = addValue;
+  $('value-new').onkeydown = (e) => { if (e.key === 'Enter') addValue(); };
   $('save').onclick = save;
   window.addEventListener('beforeunload', (e) => { if (JSON.stringify(s) !== savedJson) { e.preventDefault(); e.returnValue = ''; } });
 

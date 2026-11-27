@@ -29,16 +29,8 @@ const RTC = (() => {
     stripMinDays: 14,
     bannerTitle: 'Rock Traffic Control',
     bannerVersion: 0,
-    verses: [
-      { text: 'This is the day the LORD has made; We will rejoice and be glad in it.', ref: 'Psalm 118:24' },
-      { text: 'But those who wait on the LORD Shall renew their strength; They shall mount up with wings like eagles, They shall run and not be weary, They shall walk and not faint.', ref: 'Isaiah 40:31' },
-      { text: 'Trust in the LORD with all your heart, And lean not on your own understanding; In all your ways acknowledge Him, And He shall direct your paths.', ref: 'Proverbs 3:5-6' },
-      { text: 'For the LORD takes pleasure in His people; He will beautify the humble with salvation.', ref: 'Psalm 149:4' },
-      { text: 'And whatever you do, do it heartily, as to the Lord and not to men,', ref: 'Colossians 3:23' },
-      { text: 'God is our refuge and strength, A very present help in trouble.', ref: 'Psalm 46:1' },
-      { text: 'I can do all things through Christ who strengthens me.', ref: 'Philippians 4:13' }
-    ],
-    verseRotation: 'daily' // daily or weekly
+    coreValues: ['We Are Real', 'We Are One', 'We Believe for the Best', 'We Serve Together', 'We Value Every Person'],
+    valueRotation: 'daily' // daily or weekly
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -172,7 +164,7 @@ const RTC = (() => {
   function normalize(raw, settings) {
     const hidden = (settings.hidden || []).map((h) => h.trim().toLowerCase());
     return raw.map((e) => {
-      let startDay, lastDay, startTime = null;
+      let startDay, lastDay, startTime = null, endTime = null;
       if (e.allDay) {
         startDay = parseYmd(e.start);
         lastDay = addDays(parseYmd(e.end), -1);
@@ -180,12 +172,13 @@ const RTC = (() => {
       } else {
         startTime = new Date(e.start);
         const end = new Date(e.end);
+        endTime = end;
         startDay = dayStart(startTime);
         lastDay = end > startTime ? dayStart(new Date(end.getTime() - 60000)) : startDay;
       }
       const span = daysBetween(startDay, lastDay) + 1;
       return {
-        title: e.title || '(No title)', allDay: !!e.allDay, startDay, lastDay, startTime, span,
+        title: e.title || '(No title)', allDay: !!e.allDay, startDay, lastDay, startTime, endTime, span,
         hidden: hidden.includes((e.title || '').trim().toLowerCase()),
         color: colorFor(e.title || '', settings)
       };

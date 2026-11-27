@@ -66,6 +66,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 .ev .t { color: var(--muted); font-weight: 600; white-space: nowrap; font-size: 0.95rem; }
 .ev .n { font-weight: 500; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ev.allday { background: var(--c45); }
+.tv1 .ev { flex-direction: column; gap: 0.05rem; }
+.tv1 .ev .t { font-size: 0.85rem; }
 .faint { opacity: 0.35; }
 .bar.faint { opacity: 0.3; }
 
@@ -86,10 +88,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
   100% { transform: translateY(0); }
 }
 
-/* Verse */
-.verse { display: flex; align-items: baseline; justify-content: center; gap: 1.2rem; font-size: 1.45rem; padding: 0.4rem 2rem 0; text-align: center; }
-.verse .txt { font-style: italic; }
-.verse .ref { color: var(--accent); font-weight: 600; white-space: nowrap; }
+.tv1-wrap { flex: 1; display: flex; gap: 0.8rem; min-height: 0; }
+.tv1-wrap .weeks { flex: 1; min-width: 0; }
+
+/* Today / Tomorrow panel */
+.side { width: 25rem; flex: none; display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; }
+.sday { flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 0.1rem solid var(--line); border-radius: 0.6rem; padding: 0.8rem 0.9rem 0.4rem; }
+.sday.today { flex: 1.35; background: var(--panel-today); border-color: var(--accent); box-shadow: 0 0 0 0.12rem var(--accent) inset; }
+.sh { display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: 0.6rem; }
+.sh h3 { margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 1.9rem; }
+.sday.today .sh h3 { color: var(--accent); }
+.sh span { color: var(--muted); font-size: 1.15rem; }
+.sday .body { padding: 0; flex: 1; }
+.sday .inner { gap: 0.45rem; }
+.sitem { display: flex; gap: 0.8rem; align-items: baseline; padding: 0.5rem 0.7rem; border-radius: 0.45rem; background: var(--c18); border-left: 0.35rem solid var(--c); }
+.sitem .st { min-width: 5.6rem; color: var(--muted); font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+.sitem .sn { font-size: 1.3rem; font-weight: 600; line-height: 1.25; }
+.sitem .sub { font-size: 0.95rem; color: var(--muted); margin-top: 0.1rem; }
+.empty { color: var(--muted); font-size: 1.2rem; padding: 0.5rem 0; }
+
+/* Core values */
+.values { display: flex; align-items: baseline; justify-content: center; gap: 1.4rem; padding: 0.3rem 2rem 0; }
+.values .lbl { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; }
+.values .txt { font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 2.1rem; color: var(--accent); }
 
 #status { position: fixed; left: 1.2rem; bottom: 0.5rem; font-size: 0.85rem; color: var(--muted); background: rgba(10,16,32,.85); padding: 0.2rem 0.6rem; border-radius: 0.4rem; }
 #status:empty { display: none; }

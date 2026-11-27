@@ -120,19 +120,43 @@
     }
 
     if (SCREEN === 2) h += '<div class="dow-row">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x) => `<div>${x}</div>`).join('') + '</div>';
-    h += `<main class="weeks tv${SCREEN}">` + wk.map((w, wi) => weekHtml(w, wi, today)).join('') + '</main>';
+    const grid = `<main class="weeks tv${SCREEN}">` + wk.map((w, wi) => weekHtml(w, wi, today)).join('') + '</main>';
+    h += SCREEN === 1 ? `<div class="tv1-wrap">${grid}<aside class="side">${sideDay(events, today, 'Today', true)}${sideDay(events, RTC.addDays(today, 1), 'Tomorrow', false)}</aside></div>` : grid;
 
-    if (SCREEN === 2 && settings.verses && settings.verses.length) {
-      const n = settings.verses.length;
+    const values = (settings.coreValues || []).filter((v) => v && v.trim());
+    if (SCREEN === 2 && values.length) {
       const dayNum = Math.floor(today.getTime() / 86400000 - today.getTimezoneOffset() / 1440);
-      const idx = (settings.verseRotation === 'weekly' ? Math.floor(dayNum / 7) : dayNum) % n;
-      const v = settings.verses[idx];
-      h += `<footer class="verse"><span class="txt">${RTC.esc(v.text)}</span><span class="ref">${RTC.esc(v.ref)}</span></footer>`;
+      const idx = (settings.valueRotation === 'weekly' ? Math.floor(dayNum / 7) : dayNum) % values.length;
+      h += `<footer class="values"><span class="lbl">Our core values</span><span class="txt">${RTC.esc(values[idx])}</span></footer>`;
     }
 
     $('app').innerHTML = h;
     tick();
     requestAnimationFrame(setupScroll);
+  }
+
+  // The big Today / Tomorrow panel on TV 1
+  function sideDay(events, day, label, isToday) {
+    const minStrip = Number(settings.stripMinDays) || 0;
+    const list = events.filter((e) => e.startDay <= day && e.lastDay >= day && !(minStrip > 0 && e.span >= minStrip))
+      .sort((a, b) => (a.allDay || a.span > 1) === (b.allDay || b.span > 1) ? (a.startTime || 0) - (b.startTime || 0) : (a.allDay || a.span > 1) ? -1 : 1);
+    const items = list.map((e) => {
+      let when, sub = '';
+      if (e.span > 1) {
+        when = 'All day';
+        sub = `Day ${RTC.daysBetween(e.startDay, day) + 1} of ${e.span}`;
+      } else if (e.allDay) {
+        when = 'All day';
+      } else {
+        when = RTC.fmtTime(e.startTime);
+        if (e.endTime && e.endTime > e.startTime) sub = 'until ' + RTC.fmtTime(e.endTime);
+      }
+      return `<div class="sitem ${e.hidden ? 'faint' : ''}" style="${cvars(e.color)}"><div class="st">${when}</div>` +
+        `<div><div class="sn">${RTC.esc(e.title)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div></div>`;
+    }).join('') || '<div class="empty">Nothing on the calendar</div>';
+    const date = day.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    return `<section class="sday ${isToday ? 'today' : ''}"><div class="sh"><h3>${label}</h3><span>${date}</span></div>` +
+      `<div class="body"><div class="inner">${items}</div></div></section>`;
   }
 
   function weekHtml(w, wi, today) {

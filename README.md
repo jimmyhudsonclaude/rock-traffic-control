@@ -2,9 +2,9 @@
 
 The two office TVs that show The Rock's calendar. This replaces Mango Display ($12/month).
 
-- **TV 1:** this week and next, with big day boxes, the banner, the clock, and a 5-day Jonesboro forecast.
-- **TV 2:** the weeks after that (3 to 5 weeks, your choice), plus a rotating NKJV verse.
-- **Settings page:** hide routine events, set colors, text size, banner, verses, and which calendars to show. Changes preview live, and the TVs pick them up within 5 minutes.
+- **TV 1:** this week and next, plus a big Today and Tomorrow panel on the right, the banner, the clock, and a 5-day Jonesboro forecast.
+- **TV 2:** the weeks after that (3 to 5 weeks, your choice), plus one of The Rock's core values at the bottom, changing daily or weekly.
+- **Settings page:** hide routine events, set colors, text size, banner, core values, and which calendars to show. Changes preview live, and the TVs pick them up within 5 minutes.
 
 ## How it works (plain English)
 - Planning Center feeds your Google Calendar. A small free **Google Apps Script** (the code in `apps-script/`) reads that calendar and stores your settings.
@@ -39,5 +39,4 @@ Then open http://localhost:8790/settings.html
 - **TV says "Can't reach the calendar":** check the Fire Stick's Wi-Fi. If Wi-Fi is fine, open the settings page; if it also fails, the Google script may need re-deploying (ask Sam).
 - **An event is missing:** check the "Hidden events" list, and make sure its calendar is checked under "Calendars." New Planning Center events can take a while to reach Google Calendar.
 - **Changes don't show on the TV:** wait 5 minutes. The TVs also fully reload every night around 3 AM.
-- **Settings won't save ("too large"):** remove a few verses. Google limits how much the script can store.
 - **Banner looks squished or tiny:** make it 1800 x 300 pixels with a see-through background.

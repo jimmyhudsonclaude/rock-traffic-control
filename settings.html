@@ -63,7 +63,7 @@ textarea { resize: vertical; min-height: 60px; }
 .sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
 .range { display: flex; align-items: center; gap: 12px; }
 .range input { flex: 1; }
-.verse { display: grid; grid-template-columns: 1fr 170px auto; gap: 8px; margin-bottom: 10px; align-items: start; }
+.value-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; max-width: 560px; }
 .banner-box { background: #0a1020; border-radius: 8px; padding: 14px; min-height: 90px; display: flex; align-items: center; margin-bottom: 12px; }
 .banner-box img { max-width: 100%; max-height: 120px; }
 .banner-box .bt { font: 800 28px Montserrat, Inter, sans-serif; color: #fff; display: flex; gap: 10px; align-items: center; }
@@ -74,7 +74,6 @@ textarea { resize: vertical; min-height: 60px; }
 #fatal { display: none; max-width: 640px; margin: 60px auto; padding: 0 16px; text-align: center; }
 @media (max-width: 800px) {
   .previews, .grid2 { grid-template-columns: 1fr; }
-  .verse { grid-template-columns: 1fr; }
   .rule { grid-template-columns: 1fr; }
 }
 </style>
@@ -142,12 +141,12 @@ textarea { resize: vertical; min-height: 60px; }
   </div>
 
   <section class="card">
-    <h2><i class="ti ti-book"></i>Verses</h2>
-    <p class="hint">Shown at the bottom of TV 2. Use NKJV.</p>
-    <div id="verses"></div>
-    <div class="verse"><textarea id="verse-text" placeholder="The verse text"></textarea><input type="text" id="verse-ref" placeholder="John 3:16"><button id="verse-add">Add</button></div>
-    <div class="field" style="margin:8px 0 0"><label>Change the verse</label>
-      <div class="seg" id="verse-rotation"><button data-v="daily">Every day</button><button data-v="weekly">Every week</button></div></div>
+    <h2><i class="ti ti-heart-handshake"></i>Core values</h2>
+    <p class="hint">Shown one at a time at the bottom of TV 2.</p>
+    <div id="values"></div>
+    <div class="value-row"><input type="text" id="value-new" placeholder="We Are Real"><button id="value-add">Add</button></div>
+    <div class="field" style="margin:16px 0 0"><label>Change the value shown</label>
+      <div class="seg" id="value-rotation"><button data-v="daily">Every day</button><button data-v="weekly">Every week</button></div></div>
   </section>
 
   <div class="grid2">
