@@ -3,7 +3,6 @@
   const $ = (id) => document.getElementById(id);
   let s = RTC.withDefaults({});
   let savedJson = '';
-  let calendars = [];
   let viewKey = '';
   let bannerUrl = null;
 
@@ -12,7 +11,6 @@
     try {
       const d = await RTC.get('admin');
       s = RTC.withDefaults(d.settings);
-      calendars = d.calendars || [];
       viewKey = d.viewKey || '';
       if (s.bannerVersion) { try { bannerUrl = (await RTC.get('banner')).dataUrl || null; } catch (e) { /* ignore */ } }
     } catch (e) {
@@ -64,7 +62,7 @@
 
   // ---------- drawing each section ----------
   function renderAll() {
-    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderCalendars(); renderLinks();
+    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderLinks();
   }
 
   function seg(id, value, onPick) {
@@ -138,15 +136,15 @@
     seg('value-rotation', s.valueRotation, (v) => { s.valueRotation = v; });
   }
 
-  function renderCalendars() {
-    const chosen = s.calendarIds || calendars.filter((c) => c.visible).map((c) => c.id);
-    $('cals').innerHTML = calendars.map((c) =>
-      `<label class="cal"><input type="checkbox" value="${RTC.esc(c.id)}" ${chosen.includes(c.id) ? 'checked' : ''}>` +
-      `<span class="dot" style="background:${RTC.esc(c.color || '#888')}"></span>${RTC.esc(c.name)}</label>`).join('') ||
-      '<p class="hint">No calendars found.</p>';
-    $('cals').querySelectorAll('input').forEach((cb) => cb.onchange = () => {
-      s.calendarIds = [...$('cals').querySelectorAll('input:checked')].map((x) => x.value);
-      changed();
+  function renderFeeds() {
+    $('feeds').innerHTML = s.feeds.map((f, i) =>
+      `<div class="value-row" data-i="${i}"><input type="text" value="${RTC.esc(f)}">` +
+      `<button class="icon" aria-label="Remove feed"><i class="ti ti-trash"></i></button></div>`).join('') ||
+      '<p class="hint">No feeds yet. Paste your Planning Center calendar link below.</p>';
+    $('feeds').querySelectorAll('.value-row').forEach((row) => {
+      const i = +row.dataset.i;
+      row.querySelector('input').oninput = (e) => { s.feeds[i] = e.target.value; changed(); };
+      row.querySelector('.icon').onclick = () => { s.feeds.splice(i, 1); renderFeeds(); changed(); };
     });
   }
 
@@ -200,6 +198,7 @@
   async function save() {
     s.colorRules = s.colorRules.filter((r) => r.word.trim());
     s.coreValues = s.coreValues.map((v) => v.trim()).filter(Boolean);
+    s.feeds = s.feeds.map((v) => v.trim()).filter(Boolean);
     $('save').disabled = true;
     setStatus('Saving…', '');
     try {
@@ -230,6 +229,14 @@
   };
   $('value-add').onclick = addValue;
   $('value-new').onkeydown = (e) => { if (e.key === 'Enter') addValue(); };
+  const addFeed = () => {
+    const v = $('feed-new').value.trim();
+    if (!v) return;
+    s.feeds.push(v); $('feed-new').value = '';
+    renderFeeds(); changed();
+  };
+  $('feed-add').onclick = addFeed;
+  $('feed-new').onkeydown = (e) => { if (e.key === 'Enter') addFeed(); };
   $('save').onclick = save;
   window.addEventListener('beforeunload', (e) => { if (JSON.stringify(s) !== savedJson) { e.preventDefault(); e.returnValue = ''; } });
 

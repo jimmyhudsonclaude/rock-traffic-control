@@ -9,7 +9,7 @@ const RTC = (() => {
   };
 
   const DEFAULTS = {
-    calendarIds: null, // null = every calendar that is turned on in Google Calendar
+    feeds: [], // Planning Center calendar subscription links (private)
     hidden: ['Sunday Services', 'Recovery at The Rock', 'Rock Youth', 'Wednesday Noon Prayer', 'Band Practice'],
     hiddenMode: 'hide', // 'hide' or 'faint'
     colorRules: [
@@ -72,14 +72,7 @@ const RTC = (() => {
     const settings = withDefaults(store('settings'));
     if (action === 'display') return { settings, events: mockEvents(), generated: new Date().toISOString(), mock: true };
     if (action === 'banner') return { dataUrl: store('banner') };
-    if (action === 'admin') return {
-      settings, viewKey: 'preview',
-      calendars: [
-        { id: 'pco', name: 'The Rock Events (Planning Center)', color: '#38bdf8', visible: true },
-        { id: 'jimmy', name: 'Jimmy Hudson', color: '#a78bfa', visible: true },
-        { id: 'holidays', name: 'Holidays in United States', color: '#22c55e', visible: false }
-      ]
-    };
+    if (action === 'admin') return { settings, viewKey: 'preview' };
     return {};
   }
 

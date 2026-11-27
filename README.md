@@ -7,7 +7,7 @@ The two office TVs that show The Rock's calendar. This replaces Mango Display ($
 - **Settings page:** hide routine events, set colors, text size, banner, core values, and which calendars to show. Changes preview live, and the TVs pick them up within 5 minutes.
 
 ## How it works (plain English)
-- Planning Center feeds your Google Calendar. A small free **Google Apps Script** (the code in `apps-script/`) reads that calendar and stores your settings.
+- A small free **Google Apps Script** (the code in `apps-script/`) reads the Planning Center calendar feed directly (the webcal:// subscription link) every 5 minutes and stores your settings. Google Calendar isn't involved.
 - The TV pages and settings page are a website on **GitHub Pages**. They ask the Google script for events using a private key that's in the link after the `#` sign.
 - Weather comes from Open-Meteo (free, no account).
 - Multi-day events show as one stretched bar. Events lasting 2+ weeks move to the "Ongoing" strip. Packed days slowly scroll.
@@ -37,6 +37,6 @@ Then open http://localhost:8790/settings.html
 
 ## Fixing problems
 - **TV says "Can't reach the calendar":** check the Fire Stick's Wi-Fi. If Wi-Fi is fine, open the settings page; if it also fails, the Google script may need re-deploying (ask Sam).
-- **An event is missing:** check the "Hidden events" list, and make sure its calendar is checked under "Calendars." New Planning Center events can take a while to reach Google Calendar.
+- **An event is missing:** check the "Hidden events" list, and make sure the Planning Center feed link is listed under "Calendar feeds." New events show up within about 5 minutes.
 - **Changes don't show on the TV:** wait 5 minutes. The TVs also fully reload every night around 3 AM.
 - **Banner looks squished or tiny:** make it 1800 x 300 pixels with a see-through background.

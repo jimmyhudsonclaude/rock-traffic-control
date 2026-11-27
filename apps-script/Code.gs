@@ -1,6 +1,6 @@
 /**
  * Rock Traffic Control: the Google side.
- * Reads Jimmy's Google Calendar, stores the settings, and hands both to the TV pages.
+ * Reads the Planning Center calendar feed, stores the settings, and hands both to the TV pages.
  *
  * First time: run setup() once from the editor, then deploy as a web app
  * (Execute as: Me, Who has access: Anyone). See the README.
@@ -13,9 +13,9 @@ const CACHE_SECONDS = 300; // calendar is re-read at most every 5 minutes
 function setup() {
   if (!SP.getProperty('VIEW_KEY')) SP.setProperty('VIEW_KEY', newKey_());
   if (!SP.getProperty('ADMIN_KEY')) SP.setProperty('ADMIN_KEY', newKey_());
-  // These two lines make Google ask for calendar and Drive permission now.
-  CalendarApp.getAllCalendars();
+  // These lines make Google ask for Drive and web-fetch permission now.
   DriveApp.getRootFolder();
+  UrlFetchApp.fetch('https://calendar.planningcenteronline.com', { muteHttpExceptions: true });
   Logger.log('TV key: ' + SP.getProperty('VIEW_KEY'));
   Logger.log('Settings key: ' + SP.getProperty('ADMIN_KEY'));
 }
@@ -45,7 +45,7 @@ function doGet(e) {
     if (p.action === 'banner') return json_({ dataUrl: getBanner_() });
     if (p.action === 'admin') {
       if (role !== 'admin') return json_({ error: 'not-authorized' });
-      return json_({ settings: getSettings_(), calendars: listCalendars_(), viewKey: SP.getProperty('VIEW_KEY') });
+      return json_({ settings: getSettings_(), viewKey: SP.getProperty('VIEW_KEY') });
     }
     return json_({ ok: true });
   } catch (err) {
@@ -76,7 +76,7 @@ function putSettings_(s) {
   const raw = JSON.stringify(s);
   if (raw.length > 8500) throw new Error('Settings are too large. Try removing a few verses.');
   SP.setProperty('SETTINGS', raw);
-  CacheService.getScriptCache().remove('display');
+  CacheService.getScriptCache().removeAll(['display', 'display-last']);
   return s;
 }
 
@@ -125,20 +125,15 @@ function getBanner_() {
   return 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
 }
 
-// ---------- calendar ----------
-function listCalendars_() {
-  return CalendarApp.getAllCalendars().map(function (c) {
-    return { id: c.getId(), name: c.getName(), color: c.getColor(), visible: c.isSelected() && !c.isHidden() };
-  });
-}
-
+// ---------- calendar (read straight from the Planning Center feed) ----------
 function getDisplay_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('display');
   if (hit) return JSON.parse(hit);
 
   const settings = getSettings_();
-  const tz = Session.getScriptTimeZone();
+  const feeds = (settings.feeds || []).map(function (u) { return String(u).trim(); }).filter(Boolean)
+    .map(function (u) { return u.replace(/^webcal:\/\//i, 'https://'); });
 
   // From the Sunday before this week through about 9 weeks out.
   const start = new Date();
@@ -147,33 +142,98 @@ function getDisplay_() {
   const end = new Date(start.getTime());
   end.setDate(end.getDate() + 7 * 10);
 
-  let cals;
-  if (settings.calendarIds && settings.calendarIds.length) {
-    cals = settings.calendarIds.map(function (id) { return CalendarApp.getCalendarById(id); }).filter(Boolean);
-  } else {
-    cals = CalendarApp.getAllCalendars().filter(function (c) { return c.isSelected() && !c.isHidden(); });
-  }
-
   const seen = {};
   const events = [];
-  cals.forEach(function (cal) {
-    cal.getEvents(start, end).forEach(function (ev) {
-      const allDay = ev.isAllDayEvent();
-      const item = allDay
-        ? { title: ev.getTitle(), allDay: true,
-            start: Utilities.formatDate(ev.getAllDayStartDate(), tz, 'yyyy-MM-dd'),
-            end: Utilities.formatDate(ev.getAllDayEndDate(), tz, 'yyyy-MM-dd') }
-        : { title: ev.getTitle(), allDay: false,
-            start: ev.getStartTime().toISOString(), end: ev.getEndTime().toISOString() };
-      const id = item.title + '|' + item.start;
-      if (seen[id]) return; // same event on two calendars
-      seen[id] = true;
-      events.push(item);
+  try {
+    feeds.forEach(function (url) {
+      const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true });
+      if (res.getResponseCode() !== 200) throw new Error('Calendar feed returned ' + res.getResponseCode());
+      parseIcs_(res.getContentText(), start, end).forEach(function (item) {
+        const id = item.title + '|' + item.start;
+        if (seen[id]) return; // same event in two feeds
+        seen[id] = true;
+        events.push(item);
+      });
     });
-  });
+  } catch (err) {
+    // Feed hiccup: show the last good copy if we have one.
+    const last = cache.get('display-last');
+    if (last) return JSON.parse(last);
+    throw err;
+  }
 
-  const out = { settings: settings, events: events, generated: new Date().toISOString() };
+  const pub = JSON.parse(JSON.stringify(settings));
+  delete pub.feeds; // feed links stay private to the settings page
+  const out = { settings: pub, events: events, generated: new Date().toISOString() };
   const str = JSON.stringify(out);
-  if (str.length < 95000) cache.put('display', str, CACHE_SECONDS);
+  if (str.length < 95000) {
+    cache.put('display', str, CACHE_SECONDS);
+    cache.put('display-last', str, 21600);
+  }
   return out;
+}
+
+// Turns iCal text into simple events. Planning Center lists each event separately (no repeat rules).
+function parseIcs_(text, rangeStart, rangeEnd) {
+  const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+  const out = [];
+  let ev = null;
+  lines.forEach(function (line) {
+    if (line === 'BEGIN:VEVENT') { ev = {}; return; }
+    if (line === 'END:VEVENT') {
+      const item = ev && icsEvent_(ev);
+      if (item && item._s < rangeEnd && item._e > rangeStart) {
+        delete item._s; delete item._e;
+        out.push(item);
+      }
+      ev = null;
+      return;
+    }
+    if (!ev) return;
+    const i = line.indexOf(':');
+    if (i < 0) return;
+    const parts = line.slice(0, i).split(';');
+    const name = parts[0].toUpperCase();
+    const params = {};
+    parts.slice(1).forEach(function (p) { const kv = p.split('='); params[kv[0].toUpperCase()] = kv[1]; });
+    if (!(name in ev)) ev[name] = { val: line.slice(i + 1), params: params };
+  });
+  return out;
+}
+
+function icsEvent_(ev) {
+  if (!ev.DTSTART) return null;
+  if (ev.STATUS && ev.STATUS.val.toUpperCase() === 'CANCELLED') return null;
+  const title = icsText_(ev.SUMMARY ? ev.SUMMARY.val : '');
+  const s = icsDate_(ev.DTSTART);
+  if (isNaN(s.date)) return null;
+  const e = ev.DTEND ? icsDate_(ev.DTEND) : null;
+  if (s.allDay) {
+    let endDate = e && !isNaN(e.date) ? e.date : new Date(s.date.getFullYear(), s.date.getMonth(), s.date.getDate() + 1);
+    if (endDate <= s.date) endDate = new Date(s.date.getFullYear(), s.date.getMonth(), s.date.getDate() + 1);
+    return { title: title, allDay: true, start: ymd_(s.date), end: ymd_(endDate), _s: s.date, _e: endDate };
+  }
+  const endDate = e && !isNaN(e.date) && e.date > s.date ? e.date : s.date;
+  return { title: title, allDay: false, start: s.date.toISOString(), end: endDate.toISOString(),
+    _s: s.date, _e: new Date(Math.max(endDate.getTime(), s.date.getTime() + 1)) };
+}
+
+function icsDate_(prop) {
+  const v = prop.val.trim();
+  let m = /^(\d{4})(\d{2})(\d{2})$/.exec(v);
+  if (m) return { allDay: true, date: new Date(+m[1], +m[2] - 1, +m[3]) };
+  m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z?)$/.exec(v);
+  if (!m) return { allDay: false, date: new Date(NaN) };
+  if (m[7]) return { allDay: false, date: new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])) };
+  // Times marked America/Chicago (or with no zone) use the script's own time zone, which is Central.
+  return { allDay: false, date: new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) };
+}
+
+function icsText_(v) {
+  return v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1').trim();
+}
+
+function ymd_(d) {
+  const p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
