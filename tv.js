@@ -1,0 +1,205 @@
+// Draws TV 1 (this week and next) or TV 2 (the weeks after that).
+(() => {
+  const params = new URLSearchParams(location.search);
+  const SCREEN = params.get('screen') === '2' ? 2 : 1;
+  const PREVIEW = params.has('preview'); // inside the settings page
+  const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=35.8423&longitude=-90.7043' +
+    '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min' +
+    '&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=5';
+
+  let raw = [];
+  let settings = RTC.withDefaults({});
+  let bannerUrl = null, bannerVer = -1;
+  let weather = null;
+  let renderedDay = '';
+  let lastReloadDay = RTC.ymd(new Date());
+  let overridden = false;
+
+  const $ = (id) => document.getElementById(id);
+  const status = (msg) => { $('status').textContent = msg; };
+
+  // Color helpers (rgba instead of newer CSS so older Fire TV browsers work)
+  function cvars(hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    const a = (x) => `rgba(${r},${g},${b},${x})`;
+    return `--c:${hex};--c18:${a(0.18)};--c22:${a(0.22)};--c45:${a(0.45)};--c55:${a(0.55)}`;
+  }
+
+  async function loadData() {
+    try {
+      const d = await RTC.get('display');
+      raw = d.events || [];
+      if (!overridden) settings = RTC.withDefaults(d.settings);
+      await loadBanner();
+      status(d.mock && !PREVIEW ? 'Preview mode: fake events' : '');
+      render();
+    } catch (e) {
+      status(raw.length ? 'Calendar update failed. Showing the last good copy.' : 'Can’t reach the calendar yet. Retrying in a minute.');
+      if (!raw.length) setTimeout(loadData, 60000);
+    }
+  }
+
+  async function loadBanner() {
+    const v = settings.bannerVersion || 0;
+    if (v === bannerVer) return;
+    bannerVer = v;
+    bannerUrl = null;
+    if (!v) return;
+    try { bannerUrl = (await RTC.get('banner')).dataUrl || null; } catch (e) { bannerVer = -1; }
+  }
+
+  async function loadWeather() {
+    if (SCREEN !== 1) return;
+    try {
+      weather = await (await fetch(WEATHER_URL)).json();
+      const el = $('wx');
+      if (el) el.innerHTML = weatherHtml();
+    } catch (e) { /* keep the old forecast */ }
+  }
+
+  function wxIcon(code) {
+    if (code <= 1) return ['ti-sun', ''];
+    if (code === 2) return ['ti-cloud', 'cool'];
+    if (code === 3) return ['ti-cloud', 'cool'];
+    if (code === 45 || code === 48) return ['ti-mist', 'cool'];
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return ['ti-snowflake', 'cool'];
+    if (code >= 95) return ['ti-cloud-storm', 'cool'];
+    return ['ti-cloud-rain', 'cool'];
+  }
+
+  function weatherHtml() {
+    if (!weather || !weather.daily) return '';
+    const d = weather.daily;
+    return d.time.map((t, i) => {
+      const [ic, cls] = wxIcon(d.weather_code[i]);
+      const name = i === 0 ? 'Today' : RTC.parseYmd(t).toLocaleDateString('en-US', { weekday: 'short' });
+      const now = i === 0 && weather.current ? `${Math.round(weather.current.temperature_2m)}° now` : '';
+      return `<div class="d ${i === 0 ? 'now' : ''}"><div class="n">${name}</div><i class="ti ${ic} ${cls}"></i>` +
+        `<div class="t">${Math.round(d.temperature_2m_max[i])}° <span>${Math.round(d.temperature_2m_min[i])}°</span></div>` +
+        (now ? `<div class="n" style="margin-top:.2rem">${now}</div>` : '') + '</div>';
+    }).join('');
+  }
+
+  function tick() {
+    const now = new Date();
+    const t = $('time'), d = $('date');
+    if (t) t.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const today = RTC.ymd(now);
+    if (today !== renderedDay) render();
+    // Reload once a day around 3 AM to pick up any updates to the display itself.
+    if (!PREVIEW && now.getHours() === 3 && lastReloadDay !== today) { lastReloadDay = today; location.reload(); }
+  }
+
+  function render() {
+    document.documentElement.style.fontSize = (Number(settings.textSize) || 100) / 100 + 'vw';
+    const today = RTC.dayStart(new Date());
+    renderedDay = RTC.ymd(today);
+    const thisWeek = RTC.weekStart(today);
+    const start = SCREEN === 1 ? thisWeek : RTC.addDays(thisWeek, 14);
+    const weeks = SCREEN === 1 ? 2 : Math.min(6, Math.max(2, Number(settings.tv2Weeks) || 4));
+    const events = RTC.normalize(raw, settings);
+    const { weeks: wk, strip } = RTC.buildWeeks(events, start, weeks, settings);
+    const end = RTC.addDays(start, weeks * 7 - 1);
+
+    let h = '';
+    if (SCREEN === 1) {
+      const brand = bannerUrl ? `<img src="${bannerUrl}" alt="">`
+        : `<div class="title"><i class="ti ti-plane"></i><span>${RTC.esc(settings.bannerTitle || 'Rock Traffic Control')}</span></div>`;
+      h += `<header class="hdr"><div class="brand">${brand}</div><div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div><div class="wx" id="wx">${weatherHtml()}</div></header>`;
+    } else {
+      const f = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      h += `<header class="hdr slim"><div class="range-title">Coming up<span>${f(start)} to ${f(end)}</span></div><div class="clock"><div class="time" id="time"></div></div></header>`;
+    }
+
+    if (strip.length) {
+      h += `<div class="strip"><span class="lbl">Ongoing</span>` + strip.map((e) => {
+        const thru = e.lastDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return `<span class="chip ${e.hidden ? 'faint' : ''}" style="${cvars(e.color)}">${RTC.esc(e.title)}<small>through ${thru}</small></span>`;
+      }).join('') + '</div>';
+    }
+
+    if (SCREEN === 2) h += '<div class="dow-row">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((x) => `<div>${x}</div>`).join('') + '</div>';
+    h += `<main class="weeks tv${SCREEN}">` + wk.map((w, wi) => weekHtml(w, wi, today)).join('') + '</main>';
+
+    if (SCREEN === 2 && settings.verses && settings.verses.length) {
+      const n = settings.verses.length;
+      const dayNum = Math.floor(today.getTime() / 86400000 - today.getTimezoneOffset() / 1440);
+      const idx = (settings.verseRotation === 'weekly' ? Math.floor(dayNum / 7) : dayNum) % n;
+      const v = settings.verses[idx];
+      h += `<footer class="verse"><span class="txt">${RTC.esc(v.text)}</span><span class="ref">${RTC.esc(v.ref)}</span></footer>`;
+    }
+
+    $('app').innerHTML = h;
+    tick();
+    requestAnimationFrame(setupScroll);
+  }
+
+  function weekHtml(w, wi, today) {
+    const compact = SCREEN === 2;
+    let h = `<section class="week" style="grid-template-rows:auto${' auto'.repeat(w.lanes)} 1fr">`;
+    w.days.forEach((d, i) => {
+      const isToday = +d.date === +today;
+      const isPast = d.date < today;
+      const col = i + 1;
+      h += `<div class="cell ${isToday ? 'today' : ''}" style="grid-column:${col};grid-row:1/-1"></div>`;
+      let label;
+      if (compact) {
+        const showMon = d.date.getDate() === 1 || (wi === 0 && i === 0);
+        label = (showMon ? `<span class="mon">${d.date.toLocaleDateString('en-US', { month: 'short' })}</span>` : '') + `<span class="num">${d.date.getDate()}</span>`;
+      } else {
+        label = `<span class="dow">${d.date.toLocaleDateString('en-US', { weekday: 'short' })}</span><span class="num">${d.date.getDate()}</span>` +
+          (d.date.getDate() === 1 ? `<span class="dow">${d.date.toLocaleDateString('en-US', { month: 'short' })}</span>` : '') +
+          (isToday ? '<span class="badge">Today</span>' : '');
+      }
+      h += `<div class="dh ${isPast ? 'past' : ''}" style="grid-column:${col};grid-row:1">${label}</div>`;
+      const items = d.items.map((e) => {
+        const t = e.allDay ? '' : `<span class="t">${RTC.fmtTime(e.startTime, compact)}</span>`;
+        return `<div class="ev ${e.allDay ? 'allday' : ''} ${e.hidden ? 'faint' : ''}" style="${cvars(e.color)}">${t}<span class="n">${RTC.esc(e.title)}</span></div>`;
+      }).join('');
+      h += `<div class="body ${isPast ? 'past' : ''}" style="grid-column:${col};grid-row:${w.lanes + 2}"><div class="inner">${items}</div></div>`;
+    });
+    w.bars.forEach((b) => {
+      const pastBar = b.e.lastDay < today;
+      h += `<div class="bar ${b.contL ? 'cl' : ''} ${b.contR ? 'cr' : ''} ${b.e.hidden ? 'faint' : ''} ${pastBar ? 'past' : ''}" ` +
+        `style="grid-column:${b.s + 1}/${b.end + 2};grid-row:${b.lane + 2};${cvars(b.e.color)}">${RTC.esc(b.e.title)}</div>`;
+    });
+    return h + '</section>';
+  }
+
+  // Days with more events than fit slowly scroll down and back up.
+  function setupScroll() {
+    const speed = { slow: 1.6, normal: 1, fast: 0.6 }[settings.scrollSpeed] || 1;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    document.querySelectorAll('.body').forEach((body) => {
+      const inner = body.firstElementChild;
+      inner.style.animation = 'none';
+      const dist = inner.scrollHeight - body.clientHeight + rem * 0.4;
+      body.classList.toggle('more', dist > rem * 0.5);
+      if (dist > rem * 0.5) {
+        inner.style.setProperty('--d', -dist + 'px');
+        const secs = (10 + (dist / rem) * 1.2) * speed;
+        inner.style.animation = `rtcScroll ${secs.toFixed(1)}s ease-in-out infinite`;
+      }
+    });
+  }
+
+  // Live preview from the settings page
+  window.addEventListener('message', (ev) => {
+    const m = ev.data;
+    if (!m || m.type !== 'rtc-preview') return;
+    overridden = true;
+    settings = RTC.withDefaults(m.settings);
+    if ('bannerUrl' in m) { bannerUrl = m.bannerUrl; bannerVer = settings.bannerVersion || 0; }
+    render();
+  });
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 300); });
+
+  loadData();
+  loadWeather();
+  setInterval(tick, 15000);
+  setInterval(loadData, 5 * 60000);
+  setInterval(loadWeather, 30 * 60000);
+})();

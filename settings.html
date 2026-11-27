@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Traffic Control Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #f4f6fb; --card: #ffffff; --text: #141b2d; --muted: #5d6b85; --line: #e2e7f0;
+  --accent: #0284c7; --accent-soft: #e0f2fe; --danger: #dc2626; --ok: #15803d;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #0a1020; --card: #111a2e; --text: #eef3ff; --muted: #93a2c2; --line: #22304f; --accent: #38bdf8; --accent-soft: #0c2a44; --danger: #f87171; --ok: #4ade80; }
+}
+:root[data-theme="dark"] { --bg: #0a1020; --card: #111a2e; --text: #eef3ff; --muted: #93a2c2; --line: #22304f; --accent: #38bdf8; --accent-soft: #0c2a44; --danger: #f87171; --ok: #4ade80; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, system-ui, sans-serif; }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top-in { max-width: 1120px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 16px; }
+.top h1 { font: 800 22px Montserrat, Inter, sans-serif; margin: 0; display: flex; align-items: center; gap: 10px; }
+.top h1 i { color: var(--accent); transform: rotate(45deg); }
+#save-status { margin-left: auto; color: var(--muted); font-size: 14px; text-align: right; }
+#save-status.dirty { color: var(--accent); font-weight: 600; }
+#save-status.err { color: var(--danger); }
+#save-status.ok { color: var(--ok); }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 14px; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; padding: 9px 20px; }
+button.primary:disabled { opacity: .45; cursor: default; }
+button.icon { padding: 6px 9px; line-height: 1; color: var(--muted); }
+button.icon:hover { color: var(--danger); border-color: var(--danger); }
+main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 20px; }
+.previews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pv-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+.pv { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; border: 6px solid #1b1f29; }
+.pv iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.card h2 { font-size: 17px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.card h2 i { color: var(--accent); font-size: 20px; }
+.hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 99px; padding: 5px 6px 5px 12px; font-size: 14px; }
+.chip button { border: 0; background: transparent; padding: 2px 5px; color: var(--muted); }
+.chip button:hover { color: var(--danger); }
+.addrow { display: flex; gap: 8px; }
+input[type=text], textarea, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+textarea { resize: vertical; min-height: 60px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 7px 14px; background: transparent; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.on { background: var(--accent); color: #fff; }
+.field { margin-bottom: 16px; }
+.field > label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.rule { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.swatches { display: flex; gap: 4px; }
+.sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+.sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
+.range { display: flex; align-items: center; gap: 12px; }
+.range input { flex: 1; }
+.verse { display: grid; grid-template-columns: 1fr 170px auto; gap: 8px; margin-bottom: 10px; align-items: start; }
+.banner-box { background: #0a1020; border-radius: 8px; padding: 14px; min-height: 90px; display: flex; align-items: center; margin-bottom: 12px; }
+.banner-box img { max-width: 100%; max-height: 120px; }
+.banner-box .bt { font: 800 28px Montserrat, Inter, sans-serif; color: #fff; display: flex; gap: 10px; align-items: center; }
+.banner-box .bt i { color: #38bdf8; transform: rotate(45deg); }
+.cal { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.cal .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.links code { display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; word-break: break-all; margin: 4px 0 12px; }
+#fatal { display: none; max-width: 640px; margin: 60px auto; padding: 0 16px; text-align: center; }
+@media (max-width: 800px) {
+  .previews, .grid2 { grid-template-columns: 1fr; }
+  .verse { grid-template-columns: 1fr; }
+  .rule { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <h1><i class="ti ti-plane"></i>Traffic Control settings</h1>
+  <div id="save-status"></div>
+  <button class="primary" id="save" disabled>Save</button>
+</div></div>
+
+<div id="fatal">
+  <h2>This settings link isn't working</h2>
+  <p class="hint">Make sure you opened the full link, including everything after the # sign. If it still fails, ask Sam to check the Google script.</p>
+</div>
+
+<main id="main">
+  <section class="previews">
+    <div><div class="pv-label">TV 1 &middot; this week and next</div><div class="pv"><iframe id="pv1" title="TV 1 preview"></iframe></div></div>
+    <div><div class="pv-label">TV 2 &middot; coming up</div><div class="pv"><iframe id="pv2" title="TV 2 preview"></iframe></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2><i class="ti ti-eye-off"></i>Hidden events</h2>
+      <p class="hint">Routine events you don't need to see. The name has to match exactly, so a special one like "Recovery at The Rock Thanksgiving Meal" still shows.</p>
+      <div class="chips" id="hidden-list"></div>
+      <div class="addrow"><input type="text" id="hidden-new" placeholder="Wednesday Noon Prayer"><button id="hidden-add">Add</button></div>
+      <div class="field" style="margin:16px 0 0"><label>Hidden events should</label>
+        <div class="seg" id="hidden-mode"><button data-v="hide">Disappear</button><button data-v="faint">Show faintly</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><i class="ti ti-palette"></i>Event colors</h2>
+      <p class="hint">If an event's name contains the word, it gets that color. The first match wins.</p>
+      <div id="rules"></div>
+      <button id="rule-add" style="margin-top:4px"><i class="ti ti-plus"></i> Add a color rule</button>
+      <div class="field" style="margin:16px 0 0"><label>Everything else</label><div class="swatches" id="default-color"></div></div>
+    </section>
+
+    <section class="card">
+      <h2><i class="ti ti-adjustments"></i>Display</h2>
+      <p class="hint">&nbsp;</p>
+      <div class="field"><label>Text size</label>
+        <div class="range"><input type="range" id="text-size" min="70" max="150" step="5"><span id="text-size-out" style="min-width:48px"></span></div></div>
+      <div class="field"><label>Packed days scroll</label>
+        <div class="seg" id="scroll-speed"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div></div>
+      <div class="field"><label>TV 2 shows</label>
+        <div class="seg" id="tv2-weeks"><button data-v="3">3 weeks</button><button data-v="4">4 weeks</button><button data-v="5">5 weeks</button></div></div>
+      <div class="field" style="margin:0"><label>Move long events to the "Ongoing" strip when they last</label>
+        <div class="seg" id="strip-days"><button data-v="7">1 week+</button><button data-v="14">2 weeks+</button><button data-v="21">3 weeks+</button><button data-v="0">Never</button></div></div>
+    </section>
+
+    <section class="card">
+      <h2><i class="ti ti-photo"></i>Banner</h2>
+      <p class="hint">Shows at the top left of TV 1. Best size: 1800 &times; 300 pixels, PNG with a see-through background. Make it in Canva and upload it here.</p>
+      <div class="banner-box" id="banner-box"></div>
+      <div class="addrow" style="flex-wrap:wrap">
+        <button id="banner-upload"><i class="ti ti-upload"></i> Upload image</button>
+        <button id="banner-remove"><i class="ti ti-trash"></i> Use text instead</button>
+        <input type="file" id="banner-file" accept="image/*" hidden>
+      </div>
+      <div class="field" style="margin:16px 0 0"><label for="banner-title">Text title (used when there's no image)</label><input type="text" id="banner-title"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2><i class="ti ti-book"></i>Verses</h2>
+    <p class="hint">Shown at the bottom of TV 2. Use NKJV.</p>
+    <div id="verses"></div>
+    <div class="verse"><textarea id="verse-text" placeholder="The verse text"></textarea><input type="text" id="verse-ref" placeholder="John 3:16"><button id="verse-add">Add</button></div>
+    <div class="field" style="margin:8px 0 0"><label>Change the verse</label>
+      <div class="seg" id="verse-rotation"><button data-v="daily">Every day</button><button data-v="weekly">Every week</button></div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2><i class="ti ti-calendar"></i>Calendars</h2>
+      <p class="hint">Which Google calendars feed the TVs.</p>
+      <div id="cals"></div>
+    </section>
+    <section class="card links">
+      <h2><i class="ti ti-device-tv"></i>TV links</h2>
+      <p class="hint">Each Fire Stick opens one of these. Keep them private, since anyone with the link can see the calendar.</p>
+      <div id="links"></div>
+    </section>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>
