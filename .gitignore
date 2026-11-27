@@ -3,3 +3,4 @@ android/tv.key
 android/build/
 android/*.apk
 android/release.keystore
+android/*.idsig
