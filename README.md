@@ -40,3 +40,11 @@ Then open http://localhost:8790/settings.html
 - **An event is missing:** check the "Hidden events" list, and make sure the Planning Center feed link is listed under "Calendar feeds." New events show up within about 5 minutes.
 - **Changes don't show on the TV:** wait 5 minutes. The TVs also fully reload every night around 3 AM.
 - **Banner looks squished or tiny:** make it 1800 x 300 pixels with a see-through background.
+
+## Fire Stick app
+`android/` holds a tiny app that shows one screen full screen, keeps the TV awake, retries if Wi-Fi drops, and reopens after a power outage.
+- **First launch** asks "Which TV is this?" Press the **Menu** button (three lines) on the remote anytime to change it. Back does nothing, so it can't be closed by accident. Press Home to leave it.
+- **Build:** `./android/build.sh` (needs Java 17 and the Android tools, already installed on Jimmy's Mac). The TV key comes from `android/tv.key`, which is kept out of GitHub, along with the signing file `android/release.keystore`. The signing password in `build.sh` only protects this app's signature, nothing else.
+- **Install on a stick:** turn on ADB debugging on the stick (Settings, My Fire TV, Developer options), find its IP address (Settings, My Fire TV, About, Network), then run `./android/install.sh <IP>` and choose Allow on the TV.
+- **If the TV link ever changes** (new keys), update `android/tv.key`, rebuild, and reinstall on both sticks.
+- **Fixing problems:** if the calendar doesn't come back after a power outage, open Rock Traffic Control from Your Apps once. If it still won't reopen by itself, rerun the install script.
