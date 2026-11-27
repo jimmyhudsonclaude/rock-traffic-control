@@ -127,7 +127,7 @@
     if (SCREEN === 2 && values.length) {
       const dayNum = Math.floor(today.getTime() / 86400000 - today.getTimezoneOffset() / 1440);
       const idx = (settings.valueRotation === 'weekly' ? Math.floor(dayNum / 7) : dayNum) % values.length;
-      h += `<footer class="values"><span class="lbl">Our core values</span><span class="txt">${RTC.esc(values[idx])}</span></footer>`;
+      h += `<footer class="values"><span class="lbl">Our Core Values:</span><span class="txt">${RTC.esc(values[idx])}</span></footer>`;
     }
 
     $('app').innerHTML = h;
