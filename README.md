@@ -4,6 +4,7 @@ The two office TVs that show The Rock's calendar. This replaces Mango Display ($
 
 - **TV 1:** this week and next, plus a big Today and Tomorrow panel on the right, the banner, the clock, and a 5-day Jonesboro forecast.
 - **TV 2:** the weeks after that (3 to 5 weeks, your choice), plus one of The Rock's core values at the bottom, changing daily or weekly.
+- **Photo slideshow:** outside calendar hours (default: calendar Monday to Thursday, 8 AM to 3 PM), both TVs show church photos from the "TV Slideshow" folder in Google Drive (inside the "Rock Traffic Control" folder). Each TV shows a different photo, with a slow fade and zoom and a small clock in the corner. Photos stay private (no public links). If the folder is empty, the calendar stays up.
 - **Settings page:** hide routine events, set colors, text size, banner, core values, and which calendars to show. Changes preview live, and the TVs pick them up within 5 minutes.
 
 ## How it works (plain English)
@@ -36,6 +37,8 @@ Then open http://localhost:8790/settings.html
 - Keys are stored in the Google script (Project Settings, Script Properties). To make new keys, delete `VIEW_KEY` or `ADMIN_KEY` there and run `setup()` again.
 
 ## Fixing problems
+- **Slideshow isn't showing:** check that the TV Slideshow folder has photos and that the slideshow is On in settings. New photos can take about 15 minutes to appear.
+- **Testing on the Mac:** add `&mock` to a TV link for fake events and sample photos, or `&mode=slides` / `&mode=calendar` to force one view.
 - **TV says "Can't reach the calendar":** check the Fire Stick's Wi-Fi. If Wi-Fi is fine, open the settings page; if it also fails, the Google script may need re-deploying (ask Sam).
 - **An event is missing:** check the "Hidden events" list, and make sure the Planning Center feed link is listed under "Calendar feeds." New events show up within about 5 minutes.
 - **Changes don't show on the TV:** wait 5 minutes. The TVs also fully reload every night around 3 AM.

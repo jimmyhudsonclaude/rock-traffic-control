@@ -1,7 +1,7 @@
 // Shared code for the TV screens and the settings page.
 const RTC = (() => {
   const CFG = window.RTC_CONFIG || {};
-  const MOCK = !CFG.apiUrl;
+  const MOCK = !CFG.apiUrl || /[?&]mock\b/.test(location.search); // ?mock = fake data for testing
 
   const COLORS = {
     blue: '#3b82f6', teal: '#14b8a6', purple: '#8b5cf6', coral: '#f97362',
@@ -30,7 +30,14 @@ const RTC = (() => {
     bannerTitle: 'Rock Traffic Control',
     bannerVersion: 0,
     coreValues: ['We Are Real', 'We Are One', 'We Believe for the Best', 'We Serve Together', 'We Value Every Person'],
-    valueRotation: 'daily' // daily or weekly
+    valueRotation: 'daily', // daily or weekly
+    slideshowOn: true,
+    calDays: [1, 2, 3, 4], // days the calendar shows (0 = Sunday)
+    calStart: '08:00',
+    calEnd: '15:00',
+    slideSeconds: 10,
+    slideClock: true,
+    slideCaption: 'The Rock of Northeast Arkansas'
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -72,7 +79,9 @@ const RTC = (() => {
     const settings = withDefaults(store('settings'));
     if (action === 'display') return { settings, events: mockEvents(), generated: new Date().toISOString(), mock: true };
     if (action === 'banner') return { dataUrl: store('banner') };
-    if (action === 'admin') return { settings, viewKey: 'preview' };
+    if (action.indexOf('photos') === 0) return { photos: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'] };
+    if (action.indexOf('photo&id=') === 0) return { dataUrl: mockPhoto(action.split('=')[1]) };
+    if (action === 'admin') return { settings, viewKey: 'preview', photoFolderUrl: '', photoCount: 6 };
     return {};
   }
 
@@ -83,6 +92,22 @@ const RTC = (() => {
     if (body.action === 'removeBanner') { store('banner', null); s.bannerVersion = 0; }
     store('settings', s);
     return { ok: true, settings: s };
+  }
+
+  // Stand-in photos for preview mode (some tall, to test portrait photos)
+  function mockPhoto(id) {
+    const n = Number(String(id).slice(1)) || 1;
+    const tall = n % 3 === 0;
+    const c = document.createElement('canvas');
+    c.width = tall ? 1080 : 1920; c.height = tall ? 1440 : 1080;
+    const x = c.getContext('2d');
+    const hues = [200, 25, 160, 280, 45, 340];
+    const g = x.createLinearGradient(0, 0, c.width, c.height);
+    g.addColorStop(0, `hsl(${hues[n % 6]},55%,45%)`); g.addColorStop(1, `hsl(${hues[(n + 2) % 6]},55%,25%)`);
+    x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = 'rgba(255,255,255,.85)'; x.font = 'bold 120px sans-serif'; x.textAlign = 'center';
+    x.fillText('Sample photo ' + n, c.width / 2, c.height / 2);
+    return c.toDataURL('image/jpeg', 0.85);
   }
 
   // Fake church events placed around the current week, so the preview always looks "live".

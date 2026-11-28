@@ -43,9 +43,13 @@ function doGet(e) {
     if (!role) return json_({ error: 'not-authorized' });
     if (p.action === 'display') return json_(getDisplay_());
     if (p.action === 'banner') return json_({ dataUrl: getBanner_() });
+    if (p.action === 'photos') return json_({ photos: listPhotos_() });
+    if (p.action === 'photo') return json_({ dataUrl: getPhoto_(p.id) });
     if (p.action === 'admin') {
       if (role !== 'admin') return json_({ error: 'not-authorized' });
-      return json_({ settings: getSettings_(), viewKey: SP.getProperty('VIEW_KEY') });
+      const folder = slideshowFolder_();
+      return json_({ settings: getSettings_(), viewKey: SP.getProperty('VIEW_KEY'),
+        photoFolderUrl: folder.getUrl(), photoCount: listPhotos_().length });
     }
     return json_({ ok: true });
   } catch (err) {
@@ -123,6 +127,51 @@ function getBanner_() {
   if (!id) return null;
   const blob = DriveApp.getFileById(id).getBlob();
   return 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes());
+}
+
+// ---------- photo slideshow (a "TV Slideshow" folder inside the Rock Traffic Control folder) ----------
+function slideshowFolder_() {
+  const id = SP.getProperty('SLIDES_FOLDER_ID');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* folder was removed */ } }
+  const parent = bannerFolder_();
+  const found = parent.getFoldersByName('TV Slideshow');
+  const f = found.hasNext() ? found.next() : parent.createFolder('TV Slideshow');
+  SP.setProperty('SLIDES_FOLDER_ID', f.getId());
+  return f;
+}
+
+function listPhotos_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('photos');
+  if (hit) return JSON.parse(hit);
+  const out = [];
+  const files = slideshowFolder_().getFiles();
+  while (files.hasNext()) {
+    const f = files.next();
+    if (String(f.getMimeType()).indexOf('image/') === 0 && !f.isTrashed()) out.push(f.getId());
+  }
+  out.sort();
+  cache.put('photos', JSON.stringify(out), 600);
+  return out;
+}
+
+// Sends one photo at TV size (1920 wide). Only photos in the slideshow folder can be fetched.
+function getPhoto_(id) {
+  if (!id || listPhotos_().indexOf(id) < 0) throw new Error('not-in-slideshow');
+  const token = ScriptApp.getOAuthToken();
+  const meta = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?fields=thumbnailLink',
+    { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+  let blob = null;
+  if (meta.getResponseCode() === 200) {
+    const link = JSON.parse(meta.getContentText()).thumbnailLink;
+    if (link) {
+      const big = link.replace(/=s\d+$/, '') + '=s1920';
+      const img = UrlFetchApp.fetch(big, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+      if (img.getResponseCode() === 200) blob = img.getBlob();
+    }
+  }
+  if (!blob) blob = DriveApp.getFileById(id).getBlob(); // fallback: the original file
+  return 'data:' + (blob.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(blob.getBytes());
 }
 
 // ---------- calendar (read straight from the Planning Center feed) ----------

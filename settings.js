@@ -4,6 +4,8 @@
   let s = RTC.withDefaults({});
   let savedJson = '';
   let viewKey = '';
+  let photoFolderUrl = '', photoCount = 0;
+  let previewMode = '';
   let bannerUrl = null;
 
   // ---------- load ----------
@@ -12,6 +14,8 @@
       const d = await RTC.get('admin');
       s = RTC.withDefaults(d.settings);
       viewKey = d.viewKey || '';
+      photoFolderUrl = d.photoFolderUrl || '';
+      photoCount = d.photoCount || 0;
       if (s.bannerVersion) { try { bannerUrl = (await RTC.get('banner')).dataUrl || null; } catch (e) { /* ignore */ } }
     } catch (e) {
       $('main').style.display = 'none';
@@ -30,7 +34,7 @@
     const k = RTC.key() || 'preview';
     ['pv1', 'pv2'].forEach((id, i) => {
       const f = $(id);
-      f.src = `tv.html?screen=${i + 1}&preview=1#key=${k}`;
+      f.src = `tv.html?screen=${i + 1}&preview=1${RTC.MOCK ? '&mock' : ''}#key=${k}`;
       f.addEventListener('load', () => setTimeout(pushPreview, 150));
     });
     const fit = () => document.querySelectorAll('.pv iframe').forEach((f) => {
@@ -46,7 +50,7 @@
     pt = setTimeout(() => {
       ['pv1', 'pv2'].forEach((id) => {
         const w = $(id).contentWindow;
-        if (w) w.postMessage({ type: 'rtc-preview', settings: s, bannerUrl }, '*');
+        if (w) w.postMessage({ type: 'rtc-preview', settings: s, bannerUrl, forceMode: previewMode || null }, '*');
       });
     }, 120);
   }
@@ -62,7 +66,7 @@
 
   // ---------- drawing each section ----------
   function renderAll() {
-    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderLinks();
+    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderSlides(); renderLinks();
   }
 
   function seg(id, value, onPick) {
@@ -122,6 +126,39 @@
       : `<div class="bt"><i class="ti ti-plane"></i>${RTC.esc(s.bannerTitle)}</div>`;
     $('banner-title').value = s.bannerTitle;
     $('banner-remove').style.display = bannerUrl ? '' : 'none';
+  }
+
+  function renderSlides() {
+    seg('slide-on', String(!!s.slideshowOn), (v) => { s.slideshowOn = v === 'true'; });
+    seg('slide-secs', s.slideSeconds, (v) => { s.slideSeconds = +v; });
+    seg('slide-clock', String(!!s.slideClock), (v) => { s.slideClock = v === 'true'; });
+    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const box = $('cal-days');
+    box.className = 'seg multi';
+    box.innerHTML = days.map((d, i) => `<button data-v="${i}" class="${s.calDays.map(Number).includes(i) ? 'on' : ''}">${d}</button>`).join('');
+    box.querySelectorAll('button').forEach((b) => b.onclick = () => {
+      const i = +b.dataset.v;
+      s.calDays = s.calDays.map(Number).includes(i) ? s.calDays.filter((x) => +x !== i) : s.calDays.concat(i).sort();
+      renderSlides(); changed();
+    });
+    const opts = [];
+    for (let m = 0; m < 24 * 60; m += 30) {
+      const h = Math.floor(m / 60), mm = m % 60;
+      const v = `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      opts.push(`<option value="${v}">${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}</option>`);
+    }
+    ['cal-start', 'cal-end'].forEach((id) => {
+      const sel = $(id), key = id === 'cal-start' ? 'calStart' : 'calEnd';
+      sel.innerHTML = opts.join('');
+      sel.value = s[key];
+      sel.onchange = () => { s[key] = sel.value; changed(); };
+    });
+    $('slide-caption').value = s.slideCaption;
+    $('slide-caption').oninput = (e) => { s.slideCaption = e.target.value; changed(); };
+    $('photo-folder').innerHTML = photoFolderUrl
+      ? `<a href="${RTC.esc(photoFolderUrl)}" target="_blank" rel="noopener"><button type="button"><i class="ti ti-folder"></i> Open the TV Slideshow folder</button></a>` +
+        `<p class="hint" style="margin:6px 0 0">${photoCount} photo${photoCount === 1 ? '' : 's'} in the folder. New photos show up within about 15 minutes.</p>`
+      : `<p class="hint" style="margin:0">${RTC.MOCK ? 'Preview mode: using sample photos.' : ''}</p>`;
   }
 
   function renderValues() {
@@ -237,6 +274,7 @@
   };
   $('feed-add').onclick = addFeed;
   $('feed-new').onkeydown = (e) => { if (e.key === 'Enter') addFeed(); };
+  seg('pv-mode', previewMode, (v) => { previewMode = v; pushPreview(); });
   $('save').onclick = save;
   window.addEventListener('beforeunload', (e) => { if (JSON.stringify(s) !== savedJson) { e.preventDefault(); e.returnValue = ''; } });
 

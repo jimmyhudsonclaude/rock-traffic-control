@@ -15,6 +15,12 @@
   let lastReloadDay = RTC.ymd(new Date());
   let overridden = false;
 
+  // Slideshow state
+  let forceMode = params.get('mode'); // ?mode=slides or ?mode=calendar for testing
+  let mode = '';
+  let photos = [], photosAt = 0, slideTimer = null, showing = 0, slideBusy = false;
+  const photoCache = new Map();
+
   const $ = (id) => document.getElementById(id);
   const status = (msg) => { $('status').textContent = msg; };
 
@@ -33,6 +39,7 @@
       await loadBanner();
       status(d.mock && !PREVIEW ? 'Preview mode: fake events' : '');
       render();
+      updateMode();
     } catch (e) {
       status(raw.length ? 'Calendar update failed. Showing the last good copy.' : 'Can’t reach the calendar yet. Retrying in a minute.');
       if (!raw.length) setTimeout(loadData, 60000);
@@ -85,6 +92,8 @@
     const t = $('time'), d = $('date');
     if (t) t.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const st = $('sltime');
+    if (st) st.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     const today = RTC.ymd(now);
     if (today !== renderedDay) render();
     // Reload once a day around 3 AM to pick up any updates to the display itself.
@@ -208,6 +217,104 @@
     });
   }
 
+  // ---------- photo slideshow ----------
+  const toMin = (s) => { const p = String(s || '0:00').split(':').map(Number); return p[0] * 60 + (p[1] || 0); };
+
+  function wantMode() {
+    if (forceMode === 'slides' || forceMode === 'calendar') return forceMode;
+    if (!settings.slideshowOn) return 'calendar';
+    const now = new Date(), min = now.getHours() * 60 + now.getMinutes();
+    const onDay = (settings.calDays || []).map(Number).indexOf(now.getDay()) >= 0;
+    return onDay && min >= toMin(settings.calStart) && min < toMin(settings.calEnd) ? 'calendar' : 'slides';
+  }
+
+  async function updateMode() {
+    let want = wantMode();
+    if (want === 'slides') { await loadPhotos(); if (!photos.length) want = 'calendar'; } // no photos: keep the calendar up
+    const over = $('slover');
+    if (over) {
+      over.style.display = settings.slideClock ? '' : 'none';
+      over.querySelector('.sl-cap').textContent = settings.slideCaption || '';
+    }
+    if (want === mode) return;
+    mode = want;
+    document.body.classList.toggle('slides-on', mode === 'slides');
+    if (mode === 'slides') { buildSlides(); nextSlide(); } else { clearTimeout(slideTimer); }
+  }
+
+  async function loadPhotos(force) {
+    if (!force && photosAt && Date.now() - photosAt < 15 * 60000) return;
+    try {
+      const r = await RTC.get('photos');
+      photos = shuffle(r.photos || [], RTC.ymd(new Date()));
+      photosAt = Date.now();
+    } catch (e) { /* keep the old list */ }
+  }
+
+  // Same mixed-up order on both TVs, new each day.
+  function shuffle(list, seedText) {
+    let s = 7;
+    for (let i = 0; i < seedText.length; i++) s = (s * 31 + seedText.charCodeAt(i)) >>> 0;
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+      const j = s % (i + 1); const t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  async function getPhoto(id) {
+    if (photoCache.has(id)) return photoCache.get(id);
+    const url = (await RTC.get('photo&id=' + encodeURIComponent(id))).dataUrl;
+    photoCache.set(id, url);
+    if (photoCache.size > 5) photoCache.delete(photoCache.keys().next().value);
+    return url;
+  }
+
+  // Which photo now: based on the clock, so the two TVs change together. TV 2 is half a lap ahead.
+  const slideSecs = () => Math.max(5, Number(settings.slideSeconds) || 10);
+  function slotIndex(offset) {
+    const n = Math.floor(Date.now() / 1000 / slideSecs()) + (offset || 0);
+    return (n + (SCREEN === 2 ? Math.floor(photos.length / 2) : 0)) % photos.length;
+  }
+
+  function buildSlides() {
+    if ($('slides')) return;
+    const el = document.createElement('div');
+    el.id = 'slides';
+    el.innerHTML = '<div class="sl" id="sl0"><img alt=""></div><div class="sl" id="sl1"><img alt=""></div>' +
+      '<div class="sl-scrim"></div><div class="sl-over" id="slover"><div class="sl-time" id="sltime"></div><div class="sl-cap"></div></div>';
+    document.body.appendChild(el);
+    updateMode();
+    tick();
+  }
+
+  async function nextSlide() {
+    clearTimeout(slideTimer);
+    if (mode !== 'slides' || !photos.length) return;
+    const ms = slideSecs() * 1000;
+    slideTimer = setTimeout(nextSlide, ms - (Date.now() % ms) + 50);
+    if (slideBusy) return;
+    slideBusy = true;
+    try {
+      const url = await getPhoto(photos[slotIndex()]);
+      const layer = $('sl' + (1 - showing)), old = $('sl' + showing);
+      const img = layer.querySelector('img');
+      await new Promise((res) => { img.onload = res; img.onerror = res; img.src = url; });
+      layer.classList.toggle('portrait', img.naturalHeight > img.naturalWidth);
+      img.style.setProperty('--ox', (20 + Math.random() * 60) + '%');
+      img.style.setProperty('--oy', (20 + Math.random() * 60) + '%');
+      img.style.animation = 'none';
+      void img.offsetWidth;
+      img.style.animation = `rtcZoom ${slideSecs() + 3}s ease-out forwards`;
+      layer.classList.add('show');
+      old.classList.remove('show');
+      showing = 1 - showing;
+      getPhoto(photos[slotIndex(1)]).catch(() => {}); // get the next one ready
+    } catch (e) { /* skip this one; try again next turn */ }
+    slideBusy = false;
+  }
+
   // Live preview from the settings page
   window.addEventListener('message', (ev) => {
     const m = ev.data;
@@ -215,7 +322,9 @@
     overridden = true;
     settings = RTC.withDefaults(m.settings);
     if ('bannerUrl' in m) { bannerUrl = m.bannerUrl; bannerVer = settings.bannerVersion || 0; }
+    if ('forceMode' in m) forceMode = m.forceMode;
     render();
+    updateMode();
   });
 
   let rt;
@@ -224,6 +333,7 @@
   loadData();
   loadWeather();
   setInterval(tick, 15000);
+  setInterval(updateMode, 30000);
   setInterval(loadData, 5 * 60000);
   setInterval(loadWeather, 30 * 60000);
 })();

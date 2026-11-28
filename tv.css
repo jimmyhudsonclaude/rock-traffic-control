@@ -114,3 +114,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 
 #status { position: fixed; left: 1.2rem; bottom: 0.5rem; font-size: 0.85rem; color: var(--muted); background: rgba(10,16,32,.85); padding: 0.2rem 0.6rem; border-radius: 0.4rem; }
 #status:empty { display: none; }
+
+/* Photo slideshow */
+#slides { position: fixed; inset: 0; background: #000; display: none; z-index: 50; overflow: hidden; }
+body.slides-on #slides { display: block; }
+body.slides-on #status { display: none; }
+.sl { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.sl.show { opacity: 1; }
+.sl img { width: 100%; height: 100%; object-fit: cover; transform-origin: var(--ox, 50%) var(--oy, 50%); }
+.sl.portrait img { object-fit: contain; }
+@keyframes rtcZoom { from { transform: scale(1); } to { transform: scale(1.08); } }
+.sl-scrim { position: absolute; inset: 0; background: linear-gradient(to top left, rgba(0,0,0,.55), rgba(0,0,0,0) 35%); pointer-events: none; }
+.sl-over { position: absolute; right: 2.6rem; bottom: 2rem; text-align: right; color: #fff; text-shadow: 0 0.1rem 0.6rem rgba(0,0,0,.7); }
+.sl-time { font-size: 3.4rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.sl-cap { font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 1.3rem; margin-top: 0.4rem; letter-spacing: 0.02em; }

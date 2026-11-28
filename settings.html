@@ -55,6 +55,8 @@ textarea { resize: vertical; min-height: 60px; }
 .seg button { border: 0; border-radius: 0; padding: 7px 14px; background: transparent; }
 .seg button + button { border-left: 1px solid var(--line); }
 .seg button.on { background: var(--accent); color: #fff; }
+.seg.multi button { padding: 7px 11px; }
+select { width: auto; }
 .field { margin-bottom: 16px; }
 .field > label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
 .rule { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
@@ -91,6 +93,10 @@ textarea { resize: vertical; min-height: 60px; }
 </div>
 
 <main id="main">
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="pv-label" style="margin:0">Preview</span>
+    <div class="seg" id="pv-mode"><button data-v="">Right now</button><button data-v="calendar">Calendar</button><button data-v="slides">Slideshow</button></div>
+  </div>
   <section class="previews">
     <div><div class="pv-label">TV 1 &middot; this week and next</div><div class="pv"><iframe id="pv1" title="TV 1 preview"></iframe></div></div>
     <div><div class="pv-label">TV 2 &middot; coming up</div><div class="pv"><iframe id="pv2" title="TV 2 preview"></iframe></div></div>
@@ -139,6 +145,30 @@ textarea { resize: vertical; min-height: 60px; }
       <div class="field" style="margin:16px 0 0"><label for="banner-title">Text title (used when there's no image)</label><input type="text" id="banner-title"></div>
     </section>
   </div>
+
+  <section class="card">
+    <h2><i class="ti ti-slideshow"></i>Photo slideshow</h2>
+    <p class="hint">Outside calendar hours, the TVs show church photos. Add photos by dropping them in the TV Slideshow folder in Google Drive. If the folder is empty, the calendar stays up.</p>
+    <div class="grid2" style="gap:8px 28px">
+      <div>
+        <div class="field"><label>Slideshow</label>
+          <div class="seg" id="slide-on"><button data-v="true">On</button><button data-v="false">Off (calendar all the time)</button></div></div>
+        <div class="field"><label>Show the calendar on these days</label>
+          <div class="seg" id="cal-days"></div></div>
+        <div class="field"><label>Calendar hours</label>
+          <div class="addrow" style="align-items:center;max-width:360px"><select id="cal-start"></select><span>to</span><select id="cal-end"></select></div>
+          <p class="hint" style="margin:6px 0 0">The slideshow runs the rest of the time.</p></div>
+      </div>
+      <div>
+        <div class="field"><label>Each photo shows for</label>
+          <div class="seg" id="slide-secs"><button data-v="6">6 sec</button><button data-v="10">10 sec</button><button data-v="15">15 sec</button><button data-v="20">20 sec</button></div></div>
+        <div class="field"><label>Corner clock and name</label>
+          <div class="seg" id="slide-clock"><button data-v="true">Show</button><button data-v="false">Hide</button></div></div>
+        <div class="field"><label for="slide-caption">Name under the clock</label><input type="text" id="slide-caption"></div>
+        <div class="field" style="margin:0" id="photo-folder"></div>
+      </div>
+    </div>
+  </section>
 
   <section class="card">
     <h2><i class="ti ti-heart-handshake"></i>Core values</h2>
