@@ -153,10 +153,12 @@
       sel.value = s[key];
       sel.onchange = () => { s[key] = sel.value; changed(); };
     });
+    $('photo-folder-link').value = s.photoFolder || '';
+    $('photo-folder-link').oninput = (e) => { s.photoFolder = e.target.value.trim(); changed(); };
     $('slide-caption').value = s.slideCaption;
     $('slide-caption').oninput = (e) => { s.slideCaption = e.target.value; changed(); };
     $('photo-folder').innerHTML = photoFolderUrl
-      ? `<a href="${RTC.esc(photoFolderUrl)}" target="_blank" rel="noopener"><button type="button"><i class="ti ti-folder"></i> Open the TV Slideshow folder</button></a>` +
+      ? `<a href="${RTC.esc(photoFolderUrl)}" target="_blank" rel="noopener"><button type="button"><i class="ti ti-folder"></i> Open the photo folder</button></a>` +
         `<p class="hint" style="margin:6px 0 0">${photoCount} photo${photoCount === 1 ? '' : 's'} in the folder. New photos show up within about 15 minutes.</p>`
       : `<p class="hint" style="margin:0">${RTC.MOCK ? 'Preview mode: using sample photos.' : ''}</p>`;
   }

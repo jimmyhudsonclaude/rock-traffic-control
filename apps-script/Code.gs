@@ -80,7 +80,7 @@ function putSettings_(s) {
   const raw = JSON.stringify(s);
   if (raw.length > 8500) throw new Error('Settings are too large. Try removing a few verses.');
   SP.setProperty('SETTINGS', raw);
-  CacheService.getScriptCache().removeAll(['display', 'display-last']);
+  CacheService.getScriptCache().removeAll(['display', 'display-last', 'photos']);
   return s;
 }
 
@@ -131,6 +131,9 @@ function getBanner_() {
 
 // ---------- photo slideshow (a "TV Slideshow" folder inside the Rock Traffic Control folder) ----------
 function slideshowFolder_() {
+  // A folder link pasted on the settings page wins; otherwise use (or make) "TV Slideshow".
+  const m = /folders\/([\w-]+)/.exec(getSettings_().photoFolder || '');
+  if (m) { try { return DriveApp.getFolderById(m[1]); } catch (e) { /* bad link: fall back */ } }
   const id = SP.getProperty('SLIDES_FOLDER_ID');
   if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* folder was removed */ } }
   const parent = bannerFolder_();
@@ -170,7 +173,12 @@ function getPhoto_(id) {
       if (img.getResponseCode() === 200) blob = img.getBlob();
     }
   }
-  if (!blob) blob = DriveApp.getFileById(id).getBlob(); // fallback: the original file
+  if (!blob) {
+    // Fallback: the original file, but only if it's small enough for a TV to handle.
+    const file = DriveApp.getFileById(id);
+    if (file.getSize() > 6 * 1024 * 1024) throw new Error('photo-too-large');
+    blob = file.getBlob();
+  }
   return 'data:' + (blob.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(blob.getBytes());
 }
 
@@ -213,6 +221,7 @@ function getDisplay_() {
 
   const pub = JSON.parse(JSON.stringify(settings));
   delete pub.feeds; // feed links stay private to the settings page
+  delete pub.photoFolder;
   const out = { settings: pub, events: events, generated: new Date().toISOString() };
   const str = JSON.stringify(out);
   if (str.length < 95000) {

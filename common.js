@@ -32,6 +32,7 @@ const RTC = (() => {
     coreValues: ['We Are Real', 'We Are One', 'We Believe for the Best', 'We Serve Together', 'We Value Every Person'],
     valueRotation: 'daily', // daily or weekly
     slideshowOn: true,
+    photoFolder: '', // Google Drive folder link for the slideshow
     calDays: [1, 2, 3, 4], // days the calendar shows (0 = Sunday)
     calStart: '08:00',
     calEnd: '15:00',
