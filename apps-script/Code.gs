@@ -13,8 +13,14 @@ const CACHE_SECONDS = 300; // calendar is re-read at most every 5 minutes
 function setup() {
   if (!SP.getProperty('VIEW_KEY')) SP.setProperty('VIEW_KEY', newKey_());
   if (!SP.getProperty('ADMIN_KEY')) SP.setProperty('ADMIN_KEY', newKey_());
-  // These lines make Google ask for Drive and web-fetch permission now.
+  // These lines make Google ask for Drive, web-fetch, and email permission now.
   DriveApp.getRootFolder();
+  MailApp.getRemainingDailyQuota();
+  // Hourly "is each TV still working?" check (replaces any older copy of the timer).
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'checkScreens') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('checkScreens').timeBased().everyHours(1).create();
   UrlFetchApp.fetch('https://calendar.planningcenteronline.com', { muteHttpExceptions: true });
   Logger.log('TV key: ' + SP.getProperty('VIEW_KEY'));
   Logger.log('Settings key: ' + SP.getProperty('ADMIN_KEY'));
@@ -41,7 +47,10 @@ function doGet(e) {
   try {
     const role = role_(p.key);
     if (!role) return json_({ error: 'not-authorized' });
-    if (p.action === 'display') return json_(getDisplay_());
+    if (p.action === 'display') {
+      if (p.screen === '1' || p.screen === '2') SP.setProperty('SEEN_' + p.screen, String(Date.now()));
+      return json_(getDisplay_());
+    }
     if (p.action === 'banner') return json_({ dataUrl: getBanner_() });
     if (p.action === 'photos') return json_({ photos: listPhotos_() });
     if (p.action === 'photo') return json_({ dataUrl: getPhoto_(p.id) });
@@ -49,7 +58,8 @@ function doGet(e) {
       if (role !== 'admin') return json_({ error: 'not-authorized' });
       const folder = slideshowFolder_();
       return json_({ settings: getSettings_(), viewKey: SP.getProperty('VIEW_KEY'),
-        photoFolderUrl: folder.getUrl(), photoCount: listPhotos_().length });
+        photoFolderUrl: folder.getUrl(), photoCount: listPhotos_().length,
+        seen: { '1': Number(SP.getProperty('SEEN_1')) || 0, '2': Number(SP.getProperty('SEEN_2')) || 0 } });
     }
     return json_({ ok: true });
   } catch (err) {
@@ -294,4 +304,32 @@ function icsText_(v) {
 function ymd_(d) {
   const p = function (n) { return (n < 10 ? '0' : '') + n; };
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+// ---------- "Is each TV still working?" (runs every hour) ----------
+// Emails Jimmy once when a TV goes quiet for an hour, and once when it's back. Only 7 AM to 9 PM.
+function checkScreens() {
+  const now = new Date();
+  const hour = Number(Utilities.formatDate(now, Session.getScriptTimeZone(), 'H'));
+  if (hour < 7 || hour >= 21) return; // overnight problems wait for the 7 AM check
+  const me = Session.getEffectiveUser().getEmail();
+  ['1', '2'].forEach(function (n) {
+    const seen = Number(SP.getProperty('SEEN_' + n)) || 0;
+    if (!seen) return; // this TV has never checked in, so there's nothing to watch yet
+    const quiet = now.getTime() - seen > 60 * 60 * 1000;
+    const alerted = SP.getProperty('ALERTED_' + n) === 'yes';
+    const name = n === '1' ? 'TV 1 (top)' : 'TV 2 (bottom)';
+    const when = Utilities.formatDate(new Date(seen), Session.getScriptTimeZone(), "EEE, MMM d 'at' h:mm a");
+    if (quiet && !alerted) {
+      MailApp.sendEmail(me, 'Rock Traffic Control: ' + name + ' is offline',
+        name + ' hasn\'t checked in since ' + when + '.\n\n' +
+        'Things to check: the Fire Stick has power, the TV is on the right input, and the office Wi-Fi is working. ' +
+        'Unplugging the Fire Stick for 10 seconds and plugging it back in usually fixes it.\n\n' +
+        'You\'ll get one more email when it\'s back.');
+      SP.setProperty('ALERTED_' + n, 'yes');
+    } else if (!quiet && alerted) {
+      MailApp.sendEmail(me, 'Rock Traffic Control: ' + name + ' is back', name + ' is checking in again. All good.');
+      SP.deleteProperty('ALERTED_' + n);
+    }
+  });
 }

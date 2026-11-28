@@ -113,6 +113,13 @@ select { width: auto; }
     </section>
 
     <section class="card">
+      <h2><i class="ti ti-flag"></i>Heads-up flags</h2>
+      <p class="hint">Events with any of these words in the name get a flag and a yellow outline, so they stand out.</p>
+      <div class="chips" id="flag-list"></div>
+      <div class="addrow"><input type="text" id="flag-new" placeholder="Wedding"><button id="flag-add">Add</button></div>
+    </section>
+
+    <section class="card">
       <h2><i class="ti ti-palette"></i>Event colors</h2>
       <p class="hint">If an event's name contains the word, it gets that color. The first match wins.</p>
       <div id="rules"></div>
@@ -190,6 +197,7 @@ select { width: auto; }
     <section class="card links">
       <h2><i class="ti ti-device-tv"></i>TV links</h2>
       <p class="hint">Each Fire Stick opens one of these. Keep them private, since anyone with the link can see the calendar.</p>
+      <div id="tv-status" style="margin-bottom:12px"></div>
       <div id="links"></div>
     </section>
   </div>

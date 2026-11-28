@@ -3,6 +3,7 @@
   const params = new URLSearchParams(location.search);
   const SCREEN = params.get('screen') === '2' ? 2 : 1;
   const PREVIEW = params.has('preview'); // inside the settings page
+  const FROM_APP = params.has('app'); // opened by the Fire Stick app (only these count as TV check-ins)
   const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=35.8423&longitude=-90.7043' +
     '&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min' +
     '&temperature_unit=fahrenheit&timezone=America%2FChicago&forecast_days=5';
@@ -14,6 +15,7 @@
   let renderedDay = '';
   let lastReloadDay = RTC.ymd(new Date());
   let overridden = false;
+  let todayEvents = [];
 
   // Slideshow state
   let forceMode = params.get('mode'); // ?mode=slides or ?mode=calendar for testing
@@ -33,7 +35,7 @@
 
   async function loadData() {
     try {
-      const d = await RTC.get('display');
+      const d = await RTC.get(FROM_APP && !PREVIEW ? 'display&screen=' + SCREEN : 'display');
       raw = d.events || [];
       if (!overridden) settings = RTC.withDefaults(d.settings);
       await loadBanner();
@@ -94,6 +96,7 @@
     if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     const st = $('sltime');
     if (st) st.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    updateUpNext();
     const today = RTC.ymd(now);
     if (today !== renderedDay) render();
     // Reload once a day around 3 AM to pick up any updates to the display itself.
@@ -108,6 +111,7 @@
     const start = SCREEN === 1 ? thisWeek : RTC.addDays(thisWeek, 14);
     const weeks = SCREEN === 1 ? 2 : Math.min(6, Math.max(2, Number(settings.tv2Weeks) || 4));
     const events = RTC.normalize(raw, settings);
+    todayEvents = events;
     const { weeks: wk, strip } = RTC.buildWeeks(events, start, weeks, settings);
     const end = RTC.addDays(start, weeks * 7 - 1);
 
@@ -140,6 +144,7 @@
     }
 
     $('app').innerHTML = h;
+    updateUpNext();
     tick();
     requestAnimationFrame(setupScroll);
   }
@@ -160,11 +165,12 @@
         when = RTC.fmtTime(e.startTime);
         if (e.endTime && e.endTime > e.startTime) sub = 'until ' + RTC.fmtTime(e.endTime);
       }
-      return `<div class="sitem ${e.hidden ? 'faint' : ''}" style="${cvars(e.color)}"><div class="st">${when}</div>` +
-        `<div><div class="sn">${RTC.esc(e.title)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div></div>`;
+      return `<div class="sitem ${e.hidden ? 'faint' : ''}${e.flagged ? ' flag' : ''}" style="${cvars(e.color)}"><div class="st">${when}</div>` +
+        `<div><div class="sn">${e.flagged ? '<i class="ti ti-flag"></i> ' : ''}${RTC.esc(e.title)}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div></div>`;
     }).join('') || '<div class="empty">Nothing on the calendar</div>';
     const date = day.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
     return `<section class="sday ${isToday ? 'today' : ''}"><div class="sh"><h3>${label}</h3><span>${date}</span></div>` +
+      (isToday ? '<div id="upnext"></div>' : '') +
       `<div class="body"><div class="inner">${items}</div></div></section>`;
   }
 
@@ -188,16 +194,32 @@
       h += `<div class="dh ${isPast ? 'past' : ''}" style="grid-column:${col};grid-row:1">${label}</div>`;
       const items = d.items.map((e) => {
         const t = e.allDay ? '' : `<span class="t">${RTC.fmtTime(e.startTime, compact)}</span>`;
-        return `<div class="ev ${e.allDay ? 'allday' : ''} ${e.hidden ? 'faint' : ''}" style="${cvars(e.color)}">${t}<span class="n">${RTC.esc(e.title)}</span></div>`;
+        return `<div class="ev ${e.allDay ? 'allday' : ''} ${e.hidden ? 'faint' : ''}${e.flagged ? ' flag' : ''}" style="${cvars(e.color)}">${t}<span class="n">${e.flagged ? '<i class="ti ti-flag"></i> ' : ''}${RTC.esc(e.title)}</span></div>`;
       }).join('');
       h += `<div class="body ${isPast ? 'past' : ''}" style="grid-column:${col};grid-row:${w.lanes + 2}"><div class="inner">${items}</div></div>`;
     });
     w.bars.forEach((b) => {
       const pastBar = b.e.lastDay < today;
-      h += `<div class="bar ${b.contL ? 'cl' : ''} ${b.contR ? 'cr' : ''} ${b.e.hidden ? 'faint' : ''} ${pastBar ? 'past' : ''}" ` +
-        `style="grid-column:${b.s + 1}/${b.end + 2};grid-row:${b.lane + 2};${cvars(b.e.color)}">${RTC.esc(b.e.title)}</div>`;
+      h += `<div class="bar ${b.contL ? 'cl' : ''} ${b.contR ? 'cr' : ''} ${b.e.hidden ? 'faint' : ''} ${pastBar ? 'past' : ''}${b.e.flagged ? ' flag' : ''}" ` +
+        `style="grid-column:${b.s + 1}/${b.end + 2};grid-row:${b.lane + 2};${cvars(b.e.color)}">${b.e.flagged ? '<i class="ti ti-flag"></i> ' : ''}${RTC.esc(b.e.title)}</div>`;
     });
     return h + '</section>';
+  }
+
+  // "Up next" strip at the top of the Today panel: the next timed event still to come today.
+  function updateUpNext() {
+    const el = $('upnext');
+    if (!el) return;
+    const now = new Date(), todayStart = RTC.dayStart(now);
+    const next = todayEvents
+      .filter((e) => !e.allDay && !e.hidden && e.span === 1 && +e.startDay === +todayStart && e.startTime > now)
+      .sort((a, b) => a.startTime - b.startTime)[0];
+    if (!next) { el.innerHTML = ''; el.className = ''; return; }
+    const mins = Math.ceil((next.startTime - now) / 60000);
+    let when = 'at ' + RTC.fmtTime(next.startTime);
+    if (mins <= 60) when = mins <= 1 ? 'starting now' : `in ${mins} minutes`;
+    el.className = 'upnext' + (mins <= 15 ? ' soon' : '');
+    el.innerHTML = `<span class="lbl">Up next</span><span class="nm">${RTC.esc(next.title)}</span><span class="wh">${when}</span>`;
   }
 
   // Days with more events than fit slowly scroll down and back up.

@@ -4,7 +4,7 @@
   let s = RTC.withDefaults({});
   let savedJson = '';
   let viewKey = '';
-  let photoFolderUrl = '', photoCount = 0;
+  let photoFolderUrl = '', photoCount = 0, seen = {};
   let previewMode = '';
   let bannerUrl = null;
 
@@ -16,6 +16,7 @@
       viewKey = d.viewKey || '';
       photoFolderUrl = d.photoFolderUrl || '';
       photoCount = d.photoCount || 0;
+      seen = d.seen || {};
       if (s.bannerVersion) { try { bannerUrl = (await RTC.get('banner')).dataUrl || null; } catch (e) { /* ignore */ } }
     } catch (e) {
       $('main').style.display = 'none';
@@ -66,7 +67,7 @@
 
   // ---------- drawing each section ----------
   function renderAll() {
-    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderSlides(); renderLinks();
+    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderSlides(); renderFlags(); renderStatus(); renderLinks();
   }
 
   function seg(id, value, onPick) {
@@ -126,6 +127,30 @@
       : `<div class="bt"><i class="ti ti-plane"></i>${RTC.esc(s.bannerTitle)}</div>`;
     $('banner-title').value = s.bannerTitle;
     $('banner-remove').style.display = bannerUrl ? '' : 'none';
+  }
+
+  function renderFlags() {
+    $('flag-list').innerHTML = s.flagWords.map((w, i) =>
+      `<span class="chip">${RTC.esc(w)}<button data-i="${i}" aria-label="Stop flagging ${RTC.esc(w)}"><i class="ti ti-x"></i></button></span>`).join('') ||
+      '<span class="hint" style="margin:0">No flag words yet.</span>';
+    $('flag-list').querySelectorAll('button').forEach((b) => b.onclick = () => { s.flagWords.splice(+b.dataset.i, 1); renderFlags(); changed(); });
+  }
+
+  function renderStatus() {
+    const ago = (t) => {
+      if (!t) return 'hasn\u2019t checked in yet';
+      const m = Math.round((Date.now() - t) / 60000);
+      if (m < 2) return 'checked in just now';
+      if (m < 60) return `checked in ${m} minutes ago`;
+      const h = Math.round(m / 60);
+      return h < 48 ? `checked in ${h} hour${h === 1 ? '' : 's'} ago` : `last checked in ${new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+    };
+    $('tv-status').innerHTML = [1, 2].map((n) => {
+      const t = seen[n] || seen[String(n)] || 0;
+      const ok = t && Date.now() - t < 3600000;
+      return `<div style="display:flex;align-items:center;gap:8px;padding:3px 0"><span class="dot" style="width:10px;height:10px;border-radius:50%;background:${ok ? 'var(--ok)' : t ? 'var(--danger)' : 'var(--line)'}"></span>` +
+        `<strong>TV ${n}</strong><span class="hint" style="margin:0">${ago(t)}</span></div>`;
+    }).join('') + '<p class="hint" style="margin:6px 0 0">If a TV goes quiet for an hour, you get an email (7 AM to 9 PM).</p>';
   }
 
   function renderSlides() {
@@ -276,6 +301,15 @@
   };
   $('feed-add').onclick = addFeed;
   $('feed-new').onkeydown = (e) => { if (e.key === 'Enter') addFeed(); };
+  const addFlag = () => {
+    const v = $('flag-new').value.trim();
+    if (!v) return;
+    if (!s.flagWords.some((w) => w.toLowerCase() === v.toLowerCase())) s.flagWords.push(v);
+    $('flag-new').value = '';
+    renderFlags(); changed();
+  };
+  $('flag-add').onclick = addFlag;
+  $('flag-new').onkeydown = (e) => { if (e.key === 'Enter') addFlag(); };
   seg('pv-mode', previewMode, (v) => { previewMode = v; pushPreview(); });
   $('save').onclick = save;
   window.addEventListener('beforeunload', (e) => { if (JSON.stringify(s) !== savedJson) { e.preventDefault(); e.returnValue = ''; } });

@@ -31,6 +31,7 @@ const RTC = (() => {
     bannerVersion: 0,
     coreValues: ['We Are Real', 'We Are One', 'We Believe for the Best', 'We Serve Together', 'We Value Every Person'],
     valueRotation: 'daily', // daily or weekly
+    flagWords: ['Rental', 'Meeting', 'Birthday Party'], // heads-up flags
     slideshowOn: true,
     photoFolder: '', // Google Drive folder link for the slideshow
     calDays: [1, 2, 3, 4], // days the calendar shows (0 = Sunday)
@@ -78,11 +79,11 @@ const RTC = (() => {
 
   function mockGet(action) {
     const settings = withDefaults(store('settings'));
-    if (action === 'display') return { settings, events: mockEvents(), generated: new Date().toISOString(), mock: true };
+    if (action.indexOf('display') === 0) return { settings, events: mockEvents(), generated: new Date().toISOString(), mock: true };
     if (action === 'banner') return { dataUrl: store('banner') };
     if (action.indexOf('photos') === 0) return { photos: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'] };
     if (action.indexOf('photo&id=') === 0) return { dataUrl: mockPhoto(action.split('=')[1]) };
-    if (action === 'admin') return { settings, viewKey: 'preview', photoFolderUrl: '', photoCount: 6 };
+    if (action === 'admin') return { settings, viewKey: 'preview', photoFolderUrl: '', photoCount: 6, seen: { 1: Date.now() - 120000, 2: 0 } };
     return {};
   }
 
@@ -182,6 +183,7 @@ const RTC = (() => {
   // ---------- turning raw events into what the screens draw ----------
   function normalize(raw, settings) {
     const hidden = (settings.hidden || []).map((h) => h.trim().toLowerCase());
+    const flags = (settings.flagWords || []).map((w) => w.trim().toLowerCase()).filter(Boolean);
     return raw.map((e) => {
       let startDay, lastDay, startTime = null, endTime = null;
       if (e.allDay) {
@@ -199,6 +201,7 @@ const RTC = (() => {
       return {
         title: e.title || '(No title)', allDay: !!e.allDay, startDay, lastDay, startTime, endTime, span,
         hidden: hidden.includes((e.title || '').trim().toLowerCase()),
+        flagged: flags.some((w) => (e.title || '').toLowerCase().includes(w)),
         color: colorFor(e.title || '', settings)
       };
     }).filter((e) => !(e.hidden && settings.hiddenMode !== 'faint'));

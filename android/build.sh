@@ -19,8 +19,8 @@ rm -rf build && mkdir -p build/gen/org/therock/trafficcontrol build/classes buil
 cat > build/gen/org/therock/trafficcontrol/Config.java <<EOF
 package org.therock.trafficcontrol;
 final class Config {
-    static final String TV1_URL = "$SITE/tv.html?screen=1#key=$KEY";
-    static final String TV2_URL = "$SITE/tv.html?screen=2#key=$KEY";
+    static final String TV1_URL = "$SITE/tv.html?screen=1&app=1#key=$KEY";
+    static final String TV2_URL = "$SITE/tv.html?screen=2&app=1#key=$KEY";
 }
 EOF
 
