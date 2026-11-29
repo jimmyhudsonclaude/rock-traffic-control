@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
   let s = RTC.withDefaults({});
   let savedJson = '';
-  let viewKey = '';
+  let viewKey = '', shortKey = '';
   let photoFolderUrl = '', photoCount = 0, seen = {};
   let previewMode = '';
   let bannerUrl = null;
@@ -14,6 +14,7 @@
       const d = await RTC.get('admin');
       s = RTC.withDefaults(d.settings);
       viewKey = d.viewKey || '';
+      shortKey = d.shortKey || '';
       photoFolderUrl = d.photoFolderUrl || '';
       photoCount = d.photoCount || 0;
       seen = d.seen || {};
@@ -215,7 +216,8 @@
   function renderLinks() {
     const base = location.href.replace(/settings\.html.*$/, '');
     const k = viewKey || 'preview';
-    $('links').innerHTML = [1, 2].map((n) => `<strong>TV ${n}</strong><code>${RTC.esc(`${base}tv.html?screen=${n}#key=${k}`)}</code>`).join('');
+    $('links').innerHTML = [1, 2].map((n) => `<strong>TV ${n}</strong><code>${RTC.esc(`${base}tv.html?screen=${n}#key=${k}`)}</code>` +
+      (shortKey ? `<span class="hint">Short version for typing on a TV remote:</span><code>jimmyhudsonclaude.github.io/rtc/#${n}${RTC.esc(shortKey)}</code>` : '')).join('');
   }
 
   // ---------- banner upload ----------

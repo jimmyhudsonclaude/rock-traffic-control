@@ -34,7 +34,20 @@ function role_(key) {
   if (!key) return null;
   if (key === SP.getProperty('ADMIN_KEY')) return 'admin';
   if (key === SP.getProperty('VIEW_KEY')) return 'view';
+  if (key === shortKey_()) return 'view';
   return null;
+}
+
+// A short, easy-to-type TV key for typing a link with a TV remote (no look-alike letters).
+function shortKey_() {
+  let k = SP.getProperty('SHORT_KEY');
+  if (!k) {
+    const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    k = '';
+    for (let i = 0; i < 8; i++) k += chars.charAt(Math.floor(Math.random() * chars.length));
+    SP.setProperty('SHORT_KEY', k);
+  }
+  return k;
 }
 
 function json_(obj) {
@@ -57,7 +70,7 @@ function doGet(e) {
     if (p.action === 'admin') {
       if (role !== 'admin') return json_({ error: 'not-authorized' });
       const folder = slideshowFolder_();
-      return json_({ settings: getSettings_(), viewKey: SP.getProperty('VIEW_KEY'),
+      return json_({ settings: getSettings_(), viewKey: SP.getProperty('VIEW_KEY'), shortKey: shortKey_(),
         photoFolderUrl: folder.getUrl(), photoCount: listPhotos_().length,
         seen: { '1': Number(SP.getProperty('SEEN_1')) || 0, '2': Number(SP.getProperty('SEEN_2')) || 0 } });
     }
