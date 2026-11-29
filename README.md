@@ -48,6 +48,8 @@ Then open http://localhost:8790/settings.html
 - **Banner looks squished or tiny:** make it 1800 x 300 pixels with a see-through background.
 
 ## Fire Stick app
+**Note (Nov 29, 2026):** the office sticks are Fire TV Stick 4K Select, which runs Amazon's Vega OS and blocks installing this app. For now each TV runs the page in the Silk browser using the short link (`jimmyhudsonclaude.github.io/rtc/#` + TV number + short key, shown on the settings page; the redirect page lives in ~/Claude/rtc). Long term: two onn 4K Pro (Google TV) boxes, which can run this app.
+
 `android/` holds a tiny app that shows one screen full screen, keeps the TV awake, retries if Wi-Fi drops, and reopens after a power outage.
 - **First launch** asks "Which TV is this?" Press the **Menu** button (three lines) on the remote anytime to change it. Back does nothing, so it can't be closed by accident. Press Home to leave it.
 - **Build:** `./android/build.sh` (needs Java 17 and the Android tools, already installed on Jimmy's Mac). The TV key comes from `android/tv.key`, which is kept out of GitHub, along with the signing file `android/release.keystore`. The signing password in `build.sh` only protects this app's signature, nothing else.
