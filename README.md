@@ -48,7 +48,7 @@ Then open http://localhost:8790/settings.html
 - **Banner looks squished or tiny:** make it 1800 x 300 pixels with a see-through background.
 
 ## Fire Stick app
-**Note (Nov 29, 2026):** the office sticks are Fire TV Stick 4K Select, which runs Amazon's Vega OS and blocks installing this app. For now each TV runs the page in the Silk browser using the short link (`jimmyhudsonclaude.github.io/rtc/#` + TV number + short key, shown on the settings page; the redirect page lives in ~/Claude/rtc). Long term: two onn 4K Pro (Google TV) boxes, which can run this app.
+**Devices (Nov 30, 2026):** both office TVs use onn 4K Pro (Google TV, Android 14) boxes running this app. Install over Wi-Fi with wireless debugging: on the box, Settings > System > Developer options > Wireless debugging > Pair device with pairing code, then `adb pair IP:PORT CODE`, `adb connect` to the connect port, `adb install -r`, grant `appops set org.therock.trafficcontrol SYSTEM_ALERT_WINDOW allow`, and run `appops write-settings` (or a restart can wipe the grant). After a restart, Google TV's home screen can cover the app, so it reopens itself at 15, 40, and 90 seconds. Tested with a real unplug. (The old Fire TV Stick 4K Select sticks run Vega OS and can't install apps; the short Silk links at jimmyhudsonclaude.github.io/rtc still work as a backup.)
 
 `android/` holds a tiny app that shows one screen full screen, keeps the TV awake, retries if Wi-Fi drops, and reopens after a power outage.
 - **First launch** asks "Which TV is this?" Press the **Menu** button (three lines) on the remote anytime to change it. Back does nothing, so it can't be closed by accident. Press Home to leave it.

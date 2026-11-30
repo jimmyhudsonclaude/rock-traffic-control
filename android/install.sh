@@ -19,5 +19,7 @@ echo "Installing..."
 "$ADB" -s "$IP:5555" install -r RockTrafficControl.apk
 # Lets the app reopen itself after the stick restarts.
 "$ADB" -s "$IP:5555" shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
+# Save it to storage now; otherwise a restart soon after install can wipe it.
+"$ADB" -s "$IP:5555" shell appops write-settings || true
 "$ADB" -s "$IP:5555" shell am start -n $PKG/.MainActivity
 echo "Done. Pick TV 1 or TV 2 on the screen."
