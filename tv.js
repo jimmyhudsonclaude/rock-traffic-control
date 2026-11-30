@@ -54,7 +54,37 @@
     bannerVer = v;
     bannerUrl = null;
     if (!v) return;
-    try { bannerUrl = (await RTC.get('banner')).dataUrl || null; } catch (e) { bannerVer = -1; }
+    try { bannerUrl = await trimImage((await RTC.get('banner')).dataUrl || null); } catch (e) { bannerVer = -1; }
+  }
+
+  // Cuts off see-through empty space around the banner so it fills the header.
+  function trimImage(url) {
+    if (!url) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w = img.naturalWidth, h = img.naturalHeight;
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0);
+          const a = ctx.getImageData(0, 0, w, h).data;
+          let top = h, left = w, right = -1, bottom = -1;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            if (a[(y * w + x) * 4 + 3] > 40) {
+              if (y < top) top = y; if (y > bottom) bottom = y;
+              if (x < left) left = x; if (x > right) right = x;
+            }
+          }
+          if (right < 0 || (right - left + 1 === w && bottom - top + 1 === h)) return resolve(url);
+          const out = document.createElement('canvas');
+          out.width = right - left + 1; out.height = bottom - top + 1;
+          out.getContext('2d').drawImage(c, left, top, out.width, out.height, 0, 0, out.width, out.height);
+          resolve(out.toDataURL('image/png'));
+        } catch (e) { resolve(url); }
+      };
+      img.onerror = () => resolve(url);
+      img.src = url;
+    });
   }
 
   async function loadWeather() {
@@ -343,10 +373,12 @@
     if (!m || m.type !== 'rtc-preview') return;
     overridden = true;
     settings = RTC.withDefaults(m.settings);
-    if ('bannerUrl' in m) { bannerUrl = m.bannerUrl; bannerVer = settings.bannerVersion || 0; }
     if ('forceMode' in m) forceMode = m.forceMode;
-    render();
-    updateMode();
+    const go = () => { render(); updateMode(); };
+    if ('bannerUrl' in m) {
+      bannerVer = settings.bannerVersion || 0;
+      trimImage(m.bannerUrl).then((u) => { bannerUrl = u; go(); });
+    } else go();
   });
 
   let rt;
