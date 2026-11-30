@@ -38,6 +38,7 @@
       const d = await RTC.get(FROM_APP && !PREVIEW ? 'display&screen=' + SCREEN : 'display');
       raw = d.events || [];
       if (!overridden) settings = RTC.withDefaults(d.settings);
+      checkRefreshRequest(d.settings || {});
       await loadBanner();
       status(d.mock && !PREVIEW ? 'Preview mode: fake events' : '');
       render();
@@ -46,6 +47,29 @@
       status(raw.length ? 'Calendar update failed. Showing the last good copy.' : 'Can’t reach the calendar yet. Retrying in a minute.');
       if (!raw.length) setTimeout(loadData, 60000);
     }
+  }
+
+  // Reload the whole page when the settings page asks ("Refresh TVs now")
+  // or when new TV code has been published. Each TV compares against what it saw
+  // when it first loaded, so a reload never loops.
+  let knownRefresh;
+  function checkRefreshRequest(raw) {
+    if (PREVIEW || RTC.MOCK) return;
+    const r = raw.reloadAt || 0;
+    if (knownRefresh === undefined) knownRefresh = r;
+    else if (r !== knownRefresh) location.reload();
+  }
+  let knownCode = null;
+  async function checkForNewCode() {
+    if (PREVIEW || RTC.MOCK) return;
+    try {
+      const files = ['tv.html', 'tv.js', 'tv.css', 'common.js', 'config.js'];
+      const texts = await Promise.all(files.map((f) => fetch(f + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.text(); })));
+      let h = 0;
+      for (const t of texts) for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+      if (knownCode === null) knownCode = h;
+      else if (h !== knownCode) location.reload();
+    } catch (e) { /* offline or GitHub hiccup: try again next time */ }
   }
 
   async function loadBanner() {
@@ -389,5 +413,7 @@
   setInterval(tick, 15000);
   setInterval(updateMode, 30000);
   setInterval(loadData, 5 * 60000);
+  checkForNewCode();
+  setInterval(checkForNewCode, 5 * 60000);
   setInterval(loadWeather, 30 * 60000);
 })();

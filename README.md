@@ -44,7 +44,7 @@ Then open http://localhost:8790/settings.html
 - **Testing on the Mac:** add `&mock` to a TV link for fake events and sample photos, or `&mode=slides` / `&mode=calendar` to force one view.
 - **TV says "Can't reach the calendar":** check the Fire Stick's Wi-Fi. If Wi-Fi is fine, open the settings page; if it also fails, the Google script may need re-deploying (ask Sam).
 - **An event is missing:** check the "Hidden events" list, and make sure the Planning Center feed link is listed under "Calendar feeds." New events show up within about 5 minutes.
-- **Changes don't show on the TV:** wait 5 minutes. The TVs also fully reload every night around 3 AM.
+- **Changes don't show on the TV:** wait 5 minutes. When new TV code is published, the TVs notice and reload themselves within about 5 minutes. To force it, tap **Refresh TVs now** on the settings page (TV links card); both TVs reload within 5 minutes. They also fully reload every night around 3 AM.
 - **Banner looks squished or tiny:** make it 1800 x 300 pixels with a see-through background.
 
 ## Fire Stick app

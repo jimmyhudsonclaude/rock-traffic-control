@@ -279,7 +279,28 @@
     }
   }
 
+  // ---------- refresh TVs ----------
+  async function refreshTvs() {
+    const b = $('refresh-tvs');
+    b.disabled = true;
+    $('refresh-msg').textContent = 'Sending…';
+    try {
+      const saved = JSON.parse(savedJson);
+      saved.reloadAt = Date.now();
+      const r = await RTC.post({ action: 'saveSettings', settings: saved });
+      const fresh = RTC.withDefaults(r.settings);
+      savedJson = JSON.stringify(fresh);
+      s.reloadAt = fresh.reloadAt; // keep any unsaved edits as they are
+      changed();
+      $('refresh-msg').textContent = 'Sent. Both TVs will reload within 5 minutes.';
+    } catch (e) {
+      $('refresh-msg').textContent = 'Could not send: ' + e.message;
+    }
+    b.disabled = false;
+  }
+
   // ---------- wire up buttons ----------
+  $('refresh-tvs').onclick = refreshTvs;
   $('hidden-add').onclick = addHidden;
   $('hidden-new').onkeydown = (e) => { if (e.key === 'Enter') addHidden(); };
   $('rule-add').onclick = () => { s.colorRules.push({ word: '', color: 'teal' }); renderRules(); const ins = $('rules').querySelectorAll('input'); ins[ins.length - 1].focus(); };
