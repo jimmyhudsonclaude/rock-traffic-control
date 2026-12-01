@@ -101,7 +101,7 @@ function getSettings_() {
 
 function putSettings_(s) {
   const raw = JSON.stringify(s);
-  if (raw.length > 8500) throw new Error('Settings are too large. Try removing a few verses.');
+  if (raw.length > 8500) throw new Error('Settings are too large. Try removing a few hidden events or color rules.');
   SP.setProperty('SETTINGS', raw);
   CacheService.getScriptCache().removeAll(['display', 'display-last', 'photos']);
   return s;
@@ -235,7 +235,12 @@ function getDisplay_() {
         events.push(item);
       });
     });
+    if (feeds.length && !events.length) throw new Error('Calendar feed came back empty');
+    SP.deleteProperty('FEED_FAIL_SINCE');
   } catch (err) {
+    // Remember when the feed started failing, so checkScreens can email if it stays broken.
+    if (!SP.getProperty('FEED_FAIL_SINCE')) SP.setProperty('FEED_FAIL_SINCE', String(Date.now()));
+    SP.setProperty('FEED_ERROR', String(err && err.message || err));
     // Feed hiccup: show the last good copy if we have one.
     const last = cache.get('display-last');
     if (last) return JSON.parse(last);
@@ -336,8 +341,8 @@ function checkScreens() {
     if (quiet && !alerted) {
       MailApp.sendEmail(me, 'Rock Traffic Control: ' + name + ' is offline',
         name + ' hasn\'t checked in since ' + when + '.\n\n' +
-        'Things to check: the Fire Stick has power, the TV is on the right input, and the office Wi-Fi is working. ' +
-        'Unplugging the Fire Stick for 10 seconds and plugging it back in usually fixes it.\n\n' +
+        'Things to check: the onn box has power, the TV is on the right input, and the office Wi-Fi is working. ' +
+        'Unplugging the onn box for 10 seconds and plugging it back in usually fixes it.\n\n' +
         'You\'ll get one more email when it\'s back.');
       SP.setProperty('ALERTED_' + n, 'yes');
     } else if (!quiet && alerted) {
@@ -345,4 +350,22 @@ function checkScreens() {
       SP.deleteProperty('ALERTED_' + n);
     }
   });
+
+  // Planning Center feed: email if it has been failing for 2 hours (the TVs keep showing the last good copy).
+  const failSince = Number(SP.getProperty('FEED_FAIL_SINCE')) || 0;
+  const feedAlerted = SP.getProperty('FEED_ALERTED') === 'yes';
+  if (failSince && now.getTime() - failSince > 2 * 60 * 60 * 1000 && !feedAlerted) {
+    const since = Utilities.formatDate(new Date(failSince), Session.getScriptTimeZone(), "EEE, MMM d 'at' h:mm a");
+    MailApp.sendEmail(me, 'Rock Traffic Control: the Planning Center calendar isn\'t updating',
+      'The TVs haven\'t been able to read the Planning Center calendar since ' + since + '. ' +
+      'They\'re still showing events, but new changes won\'t appear.\n\n' +
+      'Error: ' + (SP.getProperty('FEED_ERROR') || 'unknown') + '\n\n' +
+      'Most likely cause: the calendar subscription link was reset in Planning Center. ' +
+      'Copy the new link (Planning Center Calendar, Subscribe) and paste it under "Calendar feeds" on the settings page.\n\n' +
+      'You\'ll get one more email when it\'s working again.');
+    SP.setProperty('FEED_ALERTED', 'yes');
+  } else if (!failSince && feedAlerted) {
+    MailApp.sendEmail(me, 'Rock Traffic Control: calendar is updating again', 'The Planning Center calendar is updating again. All good.');
+    SP.deleteProperty('FEED_ALERTED');
+  }
 }

@@ -324,6 +324,7 @@
       const r = await RTC.get('photos');
       photos = shuffle(r.photos || [], RTC.ymd(new Date()));
       photosAt = Date.now();
+      Array.from(photoCache.keys()).forEach((id) => { if (photos.indexOf(id) < 0) forgetPhoto(id); }); // removed from the folder
     } catch (e) { /* keep the old list */ }
   }
 
@@ -339,12 +340,22 @@
     return a;
   }
 
+  // Each photo is downloaded once and kept on the TV (as a small in-memory file),
+  // so the slideshow doesn't ask Google for the same photo over and over.
+  const MAX_KEPT = 150;
   async function getPhoto(id) {
     if (photoCache.has(id)) return photoCache.get(id);
-    const url = (await RTC.get('photo&id=' + encodeURIComponent(id))).dataUrl;
+    const dataUrl = (await RTC.get('photo&id=' + encodeURIComponent(id))).dataUrl;
+    let url = dataUrl;
+    try { url = URL.createObjectURL(await (await fetch(dataUrl)).blob()); } catch (e) { /* keep the data URL */ }
     photoCache.set(id, url);
-    if (photoCache.size > 5) photoCache.delete(photoCache.keys().next().value);
+    while (photoCache.size > MAX_KEPT) forgetPhoto(photoCache.keys().next().value);
     return url;
+  }
+  function forgetPhoto(id) {
+    const url = photoCache.get(id);
+    if (url && url.indexOf('blob:') === 0) URL.revokeObjectURL(url);
+    photoCache.delete(id);
   }
 
   // Which photo now: based on the clock, so the two TVs change together. TV 2 is half a lap ahead.
