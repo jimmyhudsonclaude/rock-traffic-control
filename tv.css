@@ -180,3 +180,9 @@ body.slides-on #status { display: none; }
 #radar-now { font-size: 1.2rem; font-weight: 700; }
 #radar-time { margin-left: auto; font-size: 1rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
 #radar-time.now { color: #fbbf24; }
+
+/* Questions or Comments? (under Jimmy's Jobs) */
+.spanel.questions { flex: 1; border-color: rgba(56,189,248,.5); }
+.spanel.questions h3 i { color: var(--accent); }
+.qline { font-size: 1.3rem; font-weight: 600; line-height: 1.3; padding: 0.45rem 0.7rem; border-radius: 0.45rem; background: rgba(56,189,248,.1); margin-bottom: 0.4rem; }
+.spanel.questions .sh h3 { font-size: 1.55rem; white-space: nowrap; }

@@ -225,6 +225,16 @@
     return m ? m + ' min' : '';
   }
 
+  // "Questions or Comments?" from the plan: its notes show under Jimmy's Jobs.
+  function questionsHtml(sd) {
+    const q = (sd.items || []).find((it) => /questions?\s*(or|&)\s*comments?/i.test(it.title || ''));
+    if (!q || q.notes === undefined) return ''; // not in this plan (or the script hasn't been updated yet)
+    const lines = String(q.notes).split(/\n+/).map((l) => l.trim()).filter(Boolean);
+    const body = lines.length ? lines.map((l) => `<div class="qline">${RTC.esc(l)}</div>`).join('') : '<div class="empty">None yet</div>';
+    return `<section class="spanel questions"><div class="sh"><h3><i class="ti ti-message-question"></i> ${RTC.esc(q.title)}</h3></div>` +
+      `<div class="body"><div class="inner">${body}</div></div></section>`;
+  }
+
   function renderSunday(events, today) {
     const sd = sunday;
     let h = header();
@@ -268,6 +278,7 @@
       : '<div class="empty">No one scheduled yet</div>';
     const mid = `<div class="scol"><section class="spanel jobs"><div class="sh"><h3>${RTC.esc(who)}’s Jobs</h3></div>` +
       `<div class="body"><div class="inner">${jobs}</div></div></section>` +
+      questionsHtml(sd) +
       `<section class="spanel lock"><div class="sh"><h3><i class="ti ti-lock"></i> Lock Up</h3></div>${lock}</section></div>`;
 
     // Today's meetings and events from the Planning Center calendar

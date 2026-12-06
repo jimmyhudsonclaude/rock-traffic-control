@@ -130,7 +130,8 @@ const RTC = (() => {
         it('Worship', 'header'), it('Sample Song One', 'song', 311, 'G'), it('Sample Song Two', 'song', 454, 'A'), it('Sample Song Three', 'song', 498, 'D'),
         it('Mid Service', 'header'), it('Pastor Greeting', 'item', 420), it('Announcements', 'item', 70),
         it('Message', 'header'), it('Sermon', 'item', 1800), it('Worship (Altar)', 'header'),
-        it('After Service', 'header'), it('Lock Up', 'item', 180), it('No Meetings After', 'item'), it('Up Next Sheet', 'item')
+        it('After Service', 'header'), it('Lock Up', 'item', 180), it('No Meetings After', 'item'), it('Up Next Sheet', 'item'),
+        Object.assign(it('Questions or Comments?', 'item'), { notes: 'Will we be praying during the Christmas carol?\nWho is running slides at 11?' })
       ],
       lockUp: ['Pat Sample'],
       jobs: [{ team: 'PASTORS', position: 'Admin Pastor', service: 'Sunday Services' },

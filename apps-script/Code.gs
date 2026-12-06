@@ -395,7 +395,7 @@ function getSunday_() {
       .sort(function (a, b) { return a.attributes.sequence - b.attributes.sequence; })
       .map(function (it) {
         const a = it.attributes;
-        return { title: a.title || '', type: a.item_type, length: a.length || 0, key: a.key_name || '' };
+        return { title: a.title || '', type: a.item_type, length: a.length || 0, key: a.key_name || '', notes: a.description || '' };
       });
 
     out.lockUp = pcoAll_('/service_types/' + SUNDAY_SERVICE_TYPE + '/plans/' + plan.id + '/team_members?per_page=100').data
