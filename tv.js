@@ -275,7 +275,7 @@
     requestAnimationFrame(setupScroll);
   }
 
-  // ---------- live radar (RainViewer, free) on a dark map, under the Sunday calendar ----------
+  // ---------- live radar (RainViewer, free) on Esri's dark gray map (no key needed), under the Sunday calendar ----------
   const RADAR_CENTER = [35.8423, -90.7043]; // The Rock, Jonesboro
   let radar = null; // { el, map, layers, frames, idx, timer }
 
@@ -310,9 +310,9 @@
         center: RADAR_CENTER, zoom: 7, zoomControl: false, attributionControl: false,
         dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false
       });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd' }).addTo(map);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}').addTo(map);
       map.createPane('labels'); map.getPane('labels').style.zIndex = 450; map.getPane('labels').style.pointerEvents = 'none';
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', pane: 'labels' }).addTo(map);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { pane: 'labels' }).addTo(map);
       L.circleMarker(RADAR_CENTER, { radius: 6, color: '#fff', weight: 2, fillColor: '#38bdf8', fillOpacity: 1, pane: 'labels' }).addTo(map);
       radar.map = map;
       await loadRadarFrames();
