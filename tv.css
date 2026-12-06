@@ -169,3 +169,14 @@ body.slides-on #status { display: none; }
 .spanel.lock h3 i { color: #fbbf24; }
 .lname { font-family: Montserrat, Inter, sans-serif; font-size: 2.4rem; font-weight: 800; line-height: 1.15; }
 .sun-wrap .side .sday.today { flex: 1; }
+
+/* Sunday: calendar on top, live radar underneath (equal halves) */
+.sun-wrap .side .sday.today { flex: 1; }
+.spanel.radar { flex: 1; padding: 0; overflow: hidden; position: relative; }
+#radar-slot, .radar-box, #radar-map { position: absolute; inset: 0; }
+#radar-map { background: #0b1220; border-radius: 0.6rem; }
+.radar-tag { position: absolute; left: 0.6rem; right: 0.6rem; top: 0.6rem; z-index: 600; display: flex; align-items: baseline; gap: 0.7rem; padding: 0.4rem 0.7rem; border-radius: 0.45rem; background: rgba(10,16,32,.82); }
+.radar-tag .lbl { font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--accent); }
+#radar-now { font-size: 1.2rem; font-weight: 700; }
+#radar-time { margin-left: auto; font-size: 1rem; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+#radar-time.now { color: #fbbf24; }

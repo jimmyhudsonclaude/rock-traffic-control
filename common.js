@@ -134,7 +134,9 @@ const RTC = (() => {
       ],
       lockUp: ['Pat Sample'],
       jobs: [{ team: 'PASTORS', position: 'Admin Pastor', service: 'Sunday Services' },
-        { team: 'Announcement Team', position: '8AM Service', service: 'Sunday Services' }]
+        { team: 'Announcement Team', position: '8AM Service', service: 'Sunday Services' },
+        { team: 'Announcement Team', position: '9:30AM Service', service: 'Sunday Services' },
+        { team: 'Announcement Team', position: '11AM Service', service: 'Sunday Services' }]
     };
   }
 

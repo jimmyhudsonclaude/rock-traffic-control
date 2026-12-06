@@ -120,6 +120,7 @@
       weather = await (await fetch(WEATHER_URL)).json();
       const el = $('wx');
       if (el) el.innerHTML = weatherHtml();
+      radarNow();
     } catch (e) { /* keep the old forecast */ }
   }
 
@@ -231,7 +232,8 @@
 
     // Order of service
     const times = (sd.times || []).map((t) => `<span class="stime">${RTC.fmtTime(new Date(t))}</span>`).join('');
-    const items = (sd.items || []).map((it) => {
+    const SKIP = /^(up next|what'?s next) sheet$/i; // only used at the Thursday walkthrough
+    const items = (sd.items || []).filter((it) => !SKIP.test((it.title || '').trim())).map((it) => {
       if (it.type === 'header') return `<div class="oh">${RTC.esc(it.title)}</div>`;
       const song = it.type === 'song';
       return `<div class="oi ${song ? 'song' : ''}"><span class="on">${song ? '<i class="ti ti-music"></i> ' : ''}${RTC.esc(it.title)}</span>` +
@@ -242,23 +244,124 @@
 
     // Jimmy's jobs and lock up
     const who = sd.me || 'Jimmy';
-    const jobs = (sd.jobs || []).map((j) => `<div class="job"><div class="jp">${RTC.esc(j.position)}</div>` +
-      `<div class="jt">${RTC.esc(j.team)}${j.service && j.service !== 'Sunday Services' ? ' · ' + RTC.esc(j.service) : ''}</div></div>`).join('') ||
+    // Same team more than once (like Announcement Team at 8, 9:30, and 11) becomes one line.
+    const groups = [];
+    (sd.jobs || []).forEach((j) => {
+      const g = groups.find((x) => x.team === j.team && x.service === j.service);
+      if (g) { if (g.positions.indexOf(j.position) < 0) g.positions.push(j.position); } else groups.push({ team: j.team, service: j.service, positions: [j.position] });
+    });
+    const svc = (g) => g.service && g.service !== 'Sunday Services' ? ' · ' + RTC.esc(g.service) : '';
+    const jobs = groups.map((g) => {
+      if (g.positions.length === 1) return `<div class="job"><div class="jp">${RTC.esc(g.positions[0])}</div><div class="jt">${RTC.esc(g.team)}${svc(g)}</div></div>`;
+      const allSvc = g.positions.every((p) => / service$/i.test(p));
+      const list = g.positions.map((p) => allSvc ? p.replace(/ service$/i, '') : p);
+      return `<div class="job"><div class="jp">${RTC.esc(g.team)}</div><div class="jt">${RTC.esc(list.join(', '))}${allSvc ? ' services' : ''}${svc(g)}</div></div>`;
+    }).join('') ||
       '<div class="empty">Nothing scheduled today</div>';
     const lock = (sd.lockUp || []).length ? sd.lockUp.map((n) => `<div class="lname">${RTC.esc(n)}</div>`).join('')
       : '<div class="empty">No one scheduled yet</div>';
     const mid = `<div class="scol"><section class="spanel jobs"><div class="sh"><h3>${RTC.esc(who)}’s Jobs</h3></div>` +
       `<div class="body"><div class="inner">${jobs}</div></div></section>` +
-      `<section class="spanel lock"><div class="sh"><h3><i class="ti ti-lock"></i> On Lock</h3></div>${lock}</section></div>`;
+      `<section class="spanel lock"><div class="sh"><h3><i class="ti ti-lock"></i> Lock Up</h3></div>${lock}</section></div>`;
 
     // Today's meetings and events from the Planning Center calendar
     const cal = sideDay(events, today, 'Calendar', true);
 
-    h += `<div class="sun-wrap">${order}${mid}<aside class="side">${cal}</aside></div>`;
+    h += `<div class="sun-wrap">${order}${mid}<aside class="side">${cal}<section class="spanel radar"><div id="radar-slot"></div></section></aside></div>`;
     $('app').innerHTML = h;
+    placeRadar();
     updateUpNext();
     tick();
     requestAnimationFrame(setupScroll);
+  }
+
+  // ---------- live radar (RainViewer, free) on a dark map, under the Sunday calendar ----------
+  const RADAR_CENTER = [35.8423, -90.7043]; // The Rock, Jonesboro
+  let radar = null; // { el, map, layers, frames, idx, timer }
+
+  function loadScript(src) {
+    return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function loadCss(href) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
+  }
+
+  async function placeRadar() {
+    const slot = $('radar-slot');
+    if (!slot) return;
+    if (radar) { // keep the same map; just move it into the new screen
+      slot.appendChild(radar.el);
+      if (radar.map) radar.map.invalidateSize();
+      radarNow();
+      return;
+    }
+    const el = document.createElement('div');
+    el.className = 'radar-box';
+    el.innerHTML = '<div id="radar-map"></div><div class="radar-tag"><span class="lbl">Radar</span><span id="radar-now"></span><span id="radar-time"></span></div>';
+    slot.appendChild(el);
+    radar = { el, map: null, layers: {}, frames: [], idx: 0, timer: null };
+    radarNow();
+    try {
+      if (!window.L) {
+        loadCss('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+        await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
+      }
+      const map = L.map(el.querySelector('#radar-map'), {
+        center: RADAR_CENTER, zoom: 7, zoomControl: false, attributionControl: false,
+        dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false
+      });
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd' }).addTo(map);
+      map.createPane('labels'); map.getPane('labels').style.zIndex = 450; map.getPane('labels').style.pointerEvents = 'none';
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', pane: 'labels' }).addTo(map);
+      L.circleMarker(RADAR_CENTER, { radius: 6, color: '#fff', weight: 2, fillColor: '#38bdf8', fillOpacity: 1, pane: 'labels' }).addTo(map);
+      radar.map = map;
+      await loadRadarFrames();
+      setInterval(loadRadarFrames, 5 * 60000);
+    } catch (e) { el.querySelector('#radar-map').innerHTML = '<div class="empty" style="padding:1rem">Radar unavailable right now.</div>'; }
+  }
+
+  async function loadRadarFrames() {
+    try {
+      const j = await (await fetch('https://api.rainviewer.com/public/weather-maps.json', { cache: 'no-store' })).json();
+      const frames = ((j.radar && j.radar.past) || []).slice(-8); // about the last 70 minutes
+      const keep = {};
+      frames.forEach((f) => {
+        keep[f.path] = true;
+        if (!radar.layers[f.path]) {
+          radar.layers[f.path] = L.tileLayer(j.host + f.path + '/256/{z}/{x}/{y}/2/1_1.png', { opacity: 0, maxNativeZoom: 7, maxZoom: 7 }).addTo(radar.map);
+        }
+      });
+      Object.keys(radar.layers).forEach((p) => { if (!keep[p]) { radar.map.removeLayer(radar.layers[p]); delete radar.layers[p]; } });
+      radar.frames = frames;
+      radar.idx = frames.length - 1;
+      if (!radar.timer) radarStep();
+    } catch (e) { /* keep the old frames */ }
+  }
+
+  // Loops through the last hour, holding on the newest frame.
+  function radarStep() {
+    const fr = radar.frames;
+    if (fr.length) {
+      radar.idx = (radar.idx + 1) % fr.length;
+      fr.forEach((f, i) => { const l = radar.layers[f.path]; if (l) l.setOpacity(i === radar.idx ? 0.75 : 0); });
+      const t = $('radar-time');
+      const newest = radar.idx === fr.length - 1;
+      if (t) {
+        t.textContent = RTC.fmtTime(new Date(fr[radar.idx].time * 1000)) + (newest ? ' (now)' : '');
+        t.className = newest ? 'now' : '';
+      }
+    }
+    radar.timer = setTimeout(radarStep, fr.length && radar.idx === fr.length - 1 ? 3000 : 600);
+  }
+
+  // Current temperature and conditions on the radar label
+  function radarNow() {
+    const el = $('radar-now');
+    if (!el || !weather || !weather.current) return;
+    const code = weather.current.weather_code;
+    const words = code <= 1 ? 'Clear' : code === 2 ? 'Partly cloudy' : code === 3 ? 'Cloudy' : code === 45 || code === 48 ? 'Fog'
+      : (code >= 71 && code <= 77) || code === 85 || code === 86 ? 'Snow' : code >= 95 ? 'Storms' : 'Rain';
+    el.textContent = `${Math.round(weather.current.temperature_2m)}° ${words}`;
   }
 
   // The big Today / Tomorrow panel on TV 1
