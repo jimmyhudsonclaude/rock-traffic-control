@@ -142,3 +142,30 @@ body.slides-on #status { display: none; }
 .upnext .wh { font-size: 1.1rem; color: var(--muted); font-weight: 600; }
 .upnext.soon { background: rgba(251,191,36,.18); border-color: #fbbf24; }
 .upnext.soon .lbl, .upnext.soon .wh { color: #fbbf24; }
+
+/* Sunday morning: What's Happening Today (TV 1) */
+.sun-title { display: flex; align-items: baseline; gap: 1.2rem; margin-top: -0.2rem; }
+.sun-title h2 { margin: 0; font-family: Montserrat, Inter, sans-serif; font-weight: 800; font-size: 2.4rem; color: var(--accent); }
+.sun-title span { color: var(--muted); font-size: 1.5rem; }
+.sun-wrap { flex: 1; display: flex; gap: 0.8rem; min-height: 0; }
+.spanel { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border: 0.1rem solid var(--line); border-radius: 0.6rem; padding: 0.8rem 0.9rem 0.4rem; }
+.spanel .body { padding: 0; flex: 1; }
+.spanel.order { flex: 1.25; min-width: 0; }
+.stimes { margin-left: auto; display: flex; gap: 0.5rem; }
+.stime { font-size: 1.1rem; font-weight: 700; padding: 0.2rem 0.7rem; border-radius: 99rem; background: rgba(56,189,248,.16); border: 0.1rem solid rgba(56,189,248,.45); }
+.oh { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin: 0.5rem 0 0.05rem; }
+.oh:first-child { margin-top: 0; }
+.oi { display: flex; align-items: baseline; gap: 1rem; padding: 0.4rem 0.7rem; border-radius: 0.45rem; background: rgba(255,255,255,.04); }
+.oi .on { flex: 1; font-size: 1.3rem; font-weight: 600; }
+.oi .on i { color: #c4b5fd; }
+.oi.song { background: rgba(139,92,246,.14); }
+.oi .ol { color: var(--muted); font-size: 1rem; font-weight: 600; white-space: nowrap; }
+.scol { flex: 0.8; min-width: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.spanel.jobs { flex: 1; }
+.job { padding: 0.6rem 0.8rem; border-radius: 0.45rem; background: rgba(34,197,94,.14); border-left: 0.35rem solid #22c55e; margin-bottom: 0.45rem; }
+.job .jp { font-size: 1.45rem; font-weight: 700; }
+.job .jt { font-size: 1.05rem; color: var(--muted); margin-top: 0.1rem; }
+.spanel.lock { flex: none; padding-bottom: 0.9rem; border-color: #fbbf24; background: rgba(251,191,36,.08); }
+.spanel.lock h3 i { color: #fbbf24; }
+.lname { font-family: Montserrat, Inter, sans-serif; font-size: 2.4rem; font-weight: 800; line-height: 1.15; }
+.sun-wrap .side .sday.today { flex: 1; }

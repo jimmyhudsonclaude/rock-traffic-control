@@ -37,6 +37,8 @@ const RTC = (() => {
     calDays: [1, 2, 3, 4], // days the calendar shows (0 = Sunday)
     calStart: '08:00',
     calEnd: '15:00',
+    sundayStart: '06:00', // Sunday morning screens (TV 1: What's Happening Today, TV 2: 3 weeks from today)
+    sundayEnd: '13:00',
     slideSeconds: 10,
     slideClock: true,
     slideCaption: 'The Rock of Northeast Arkansas'
@@ -79,7 +81,11 @@ const RTC = (() => {
 
   function mockGet(action) {
     const settings = withDefaults(store('settings'));
-    if (action.indexOf('display') === 0) return { settings, events: mockEvents(), generated: new Date().toISOString(), mock: true };
+    if (action.indexOf('display') === 0) {
+      const out = { settings, events: mockEvents(), generated: new Date().toISOString(), mock: true };
+      if (new Date().getDay() === 0 || /[?&]sunday\b/.test(location.search)) out.sunday = mockSunday();
+      return out;
+    }
     if (action === 'banner') return { dataUrl: store('banner') };
     if (action.indexOf('photos') === 0) return { photos: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'] };
     if (action.indexOf('photo&id=') === 0) return { dataUrl: mockPhoto(action.split('=')[1]) };
@@ -110,6 +116,26 @@ const RTC = (() => {
     x.fillStyle = 'rgba(255,255,255,.85)'; x.font = 'bold 120px sans-serif'; x.textAlign = 'center';
     x.fillText('Sample photo ' + n, c.width / 2, c.height / 2);
     return c.toDataURL('image/jpeg', 0.85);
+  }
+
+  // Fake Sunday plan for preview mode
+  function mockSunday() {
+    const at = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); return d.toISOString(); };
+    const it = (title, type, length, key) => ({ title, type, length: length || 0, key: key || '' });
+    return {
+      connected: true, me: 'Jimmy', date: ymd(new Date()),
+      times: [at(8, 0), at(9, 30), at(11, 0)],
+      items: [
+        it('Pre-Service', 'header'), it('LIVE: Pre-Service Begins', 'item', 900), it('Host', 'header'), it('Greeting Host', 'item', 120),
+        it('Worship', 'header'), it('Sample Song One', 'song', 311, 'G'), it('Sample Song Two', 'song', 454, 'A'), it('Sample Song Three', 'song', 498, 'D'),
+        it('Mid Service', 'header'), it('Pastor Greeting', 'item', 420), it('Announcements', 'item', 70),
+        it('Message', 'header'), it('Sermon', 'item', 1800), it('Worship (Altar)', 'header'),
+        it('After Service', 'header'), it('Lock Up', 'item', 180), it('No Meetings After', 'item'), it('Up Next Sheet', 'item')
+      ],
+      lockUp: ['Pat Sample'],
+      jobs: [{ team: 'PASTORS', position: 'Admin Pastor', service: 'Sunday Services' },
+        { team: 'Announcement Team', position: '8AM Service', service: 'Sunday Services' }]
+    };
   }
 
   // Fake church events placed around the current week, so the preview always looks "live".

@@ -173,8 +173,9 @@
       const v = `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
       opts.push(`<option value="${v}">${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}</option>`);
     }
-    ['cal-start', 'cal-end'].forEach((id) => {
-      const sel = $(id), key = id === 'cal-start' ? 'calStart' : 'calEnd';
+    const keys = { 'cal-start': 'calStart', 'cal-end': 'calEnd', 'sun-start': 'sundayStart', 'sun-end': 'sundayEnd' };
+    Object.keys(keys).forEach((id) => {
+      const sel = $(id), key = keys[id];
       sel.innerHTML = opts.join('');
       sel.value = s[key];
       sel.onchange = () => { s[key] = sel.value; changed(); };

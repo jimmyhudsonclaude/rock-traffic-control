@@ -22,6 +22,7 @@ function setup() {
   });
   ScriptApp.newTrigger('checkScreens').timeBased().everyHours(1).create();
   UrlFetchApp.fetch('https://calendar.planningcenteronline.com', { muteHttpExceptions: true });
+  UrlFetchApp.fetch('https://api.planningcenteronline.com', { muteHttpExceptions: true });
   Logger.log('TV key: ' + SP.getProperty('VIEW_KEY'));
   Logger.log('Settings key: ' + SP.getProperty('ADMIN_KEY'));
 }
@@ -103,7 +104,7 @@ function putSettings_(s) {
   const raw = JSON.stringify(s);
   if (raw.length > 8500) throw new Error('Settings are too large. Try removing a few hidden events or color rules.');
   SP.setProperty('SETTINGS', raw);
-  CacheService.getScriptCache().removeAll(['display', 'display-last', 'photos']);
+  CacheService.getScriptCache().removeAll(['display', 'display-last', 'photos', 'sunday']);
   return s;
 }
 
@@ -251,6 +252,8 @@ function getDisplay_() {
   delete pub.feeds; // feed links stay private to the settings page
   delete pub.photoFolder;
   const out = { settings: pub, events: events, generated: new Date().toISOString() };
+  // Sunday mornings: today's order of service, Jimmy's jobs, and who's on lock, from Planning Center Services.
+  if (new Date().getDay() === 0) out.sunday = sundaySafe_();
   const str = JSON.stringify(out);
   if (str.length < 95000) {
     cache.put('display', str, CACHE_SECONDS);
@@ -322,6 +325,100 @@ function icsText_(v) {
 function ymd_(d) {
   const p = function (n) { return (n < 10 ? '0' : '') + n; };
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+// ---------- Sunday morning (Planning Center Services) ----------
+// Needs a Planning Center Personal Access Token saved in Script Properties as PCO_APP_ID and PCO_SECRET.
+// (Make one at https://api.planningcenteronline.com/oauth/applications > Personal Access Tokens.)
+const PCO = 'https://api.planningcenteronline.com/services/v2';
+const SUNDAY_SERVICE_TYPE = '142234'; // "Sunday Services" in Planning Center
+
+function sundaySafe_() {
+  if (!SP.getProperty('PCO_APP_ID') || !SP.getProperty('PCO_SECRET')) return { connected: false };
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('sunday');
+  if (hit) return JSON.parse(hit);
+  try {
+    const out = getSunday_();
+    out.connected = true;
+    cache.put('sunday', JSON.stringify(out), CACHE_SECONDS);
+    cache.put('sunday-last', JSON.stringify(out), 21600);
+    return out;
+  } catch (err) {
+    const last = cache.get('sunday-last');
+    if (last) return JSON.parse(last);
+    return { connected: true, error: String(err && err.message || err) };
+  }
+}
+
+function pco_(path) {
+  const auth = Utilities.base64Encode(SP.getProperty('PCO_APP_ID') + ':' + SP.getProperty('PCO_SECRET'));
+  const url = path.indexOf('http') === 0 ? path : PCO + path;
+  const res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Basic ' + auth }, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('Planning Center returned ' + res.getResponseCode());
+  return JSON.parse(res.getContentText());
+}
+
+// Every page of a list (Planning Center sends 100 at a time at most).
+function pcoAll_(path) {
+  let out = [], included = [], next = path, guard = 0;
+  while (next && guard++ < 10) {
+    const j = pco_(next);
+    out = out.concat(j.data || []);
+    included = included.concat(j.included || []);
+    next = j.links && j.links.next;
+  }
+  return { data: out, included: included };
+}
+
+function localYmd_(iso) {
+  return Utilities.formatDate(new Date(iso), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+}
+
+function getSunday_() {
+  const tz = Session.getScriptTimeZone();
+  const today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  const yesterday = Utilities.formatDate(new Date(Date.now() - 86400000), tz, 'yyyy-MM-dd');
+  const out = { date: today, times: [], items: [], lockUp: [], jobs: [], me: '' };
+
+  // Today's Sunday Services plan
+  const plans = pco_('/service_types/' + SUNDAY_SERVICE_TYPE + '/plans?filter=after&after=' + yesterday +
+    '&order=sort_date&per_page=3&include=plan_times');
+  const plan = (plans.data || []).filter(function (p) { return p.attributes.sort_date && localYmd_(p.attributes.sort_date) === today; })[0];
+  if (plan) {
+    const timeIds = ((plan.relationships.plan_times || {}).data || []).map(function (t) { return t.id; });
+    out.times = (plans.included || []).filter(function (t) {
+      return t.type === 'PlanTime' && timeIds.indexOf(t.id) >= 0 && t.attributes.time_type === 'service' && localYmd_(t.attributes.starts_at) === today;
+    }).map(function (t) { return t.attributes.starts_at; }).sort();
+
+    out.items = pcoAll_('/service_types/' + SUNDAY_SERVICE_TYPE + '/plans/' + plan.id + '/items?per_page=100').data
+      .sort(function (a, b) { return a.attributes.sequence - b.attributes.sequence; })
+      .map(function (it) {
+        const a = it.attributes;
+        return { title: a.title || '', type: a.item_type, length: a.length || 0, key: a.key_name || '' };
+      });
+
+    out.lockUp = pcoAll_('/service_types/' + SUNDAY_SERVICE_TYPE + '/plans/' + plan.id + '/team_members?per_page=100').data
+      .filter(function (m) { return /lock/i.test(m.attributes.team_position_name || '') && m.attributes.status !== 'D'; })
+      .map(function (m) { return m.attributes.name; });
+  }
+
+  // The token owner's own jobs today, in any service type
+  const me = pco_('/me');
+  out.me = (me.data.attributes.first_name || '').trim();
+  out.jobs = pcoAll_('/people/' + me.data.id + '/schedules?per_page=100').data
+    .filter(function (sc) { return sc.attributes.sort_date && localYmd_(sc.attributes.sort_date) === today && sc.attributes.status !== 'D'; })
+    .map(function (sc) {
+      const a = sc.attributes;
+      return { team: a.team_name || '', position: a.team_position_name || '', service: a.service_type_name || '' };
+    });
+  return out;
+}
+
+// Run this from the editor after saving the Planning Center keys, to check they work.
+function testSunday() {
+  CacheService.getScriptCache().removeAll(['sunday', 'sunday-last', 'display']);
+  Logger.log(JSON.stringify(getSunday_(), null, 2));
 }
 
 // ---------- "Is each TV still working?" (runs every hour) ----------

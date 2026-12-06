@@ -16,6 +16,8 @@
   let lastReloadDay = RTC.ymd(new Date());
   let overridden = false;
   let todayEvents = [];
+  let sunday = null; // today's plan from Planning Center (Sundays only)
+  const FORCE_SUNDAY = params.has('sunday'); // ?sunday = test the Sunday screens on any day
 
   // Slideshow state
   let forceMode = params.get('mode'); // ?mode=slides or ?mode=calendar for testing
@@ -37,6 +39,7 @@
     try {
       const d = await RTC.get(FROM_APP && !PREVIEW ? 'display&screen=' + SCREEN : 'display');
       raw = d.events || [];
+      sunday = d.sunday || null;
       if (!overridden) settings = RTC.withDefaults(d.settings);
       checkRefreshRequest(d.settings || {});
       await loadBanner();
@@ -157,15 +160,21 @@
     if (!PREVIEW && now.getHours() === 3 && lastReloadDay !== today) { lastReloadDay = today; location.reload(); }
   }
 
+  const isSunday = () => FORCE_SUNDAY || new Date().getDay() === 0;
+
   function render() {
     document.documentElement.style.fontSize = (Number(settings.textSize) || 100) / 100 + 'vw';
     const today = RTC.dayStart(new Date());
     renderedDay = RTC.ymd(today);
-    const thisWeek = RTC.weekStart(today);
-    const start = SCREEN === 1 ? thisWeek : RTC.addDays(thisWeek, 14);
-    const weeks = SCREEN === 1 ? 2 : Math.min(6, Math.max(2, Number(settings.tv2Weeks) || 4));
     const events = RTC.normalize(raw, settings);
     todayEvents = events;
+    // Sunday: TV 1 becomes "What's Happening Today" (once Planning Center is connected)
+    if (SCREEN === 1 && isSunday() && sunday && sunday.connected) return renderSunday(events, today);
+    const thisWeek = RTC.weekStart(today);
+    // Sunday: TV 2 shows this week and the next two. Other days: the weeks after TV 1's two.
+    const sun2 = SCREEN === 2 && isSunday();
+    const start = SCREEN === 1 || sun2 ? thisWeek : RTC.addDays(thisWeek, 14);
+    const weeks = SCREEN === 1 ? 2 : sun2 ? 3 : Math.min(6, Math.max(2, Number(settings.tv2Weeks) || 4));
     const { weeks: wk, strip } = RTC.buildWeeks(events, start, weeks, settings);
     const end = RTC.addDays(start, weeks * 7 - 1);
 
@@ -197,6 +206,55 @@
       h += `<footer class="values"><span class="lbl">Our Core Values:</span><span class="txt">${RTC.esc(values[idx])}</span></footer>`;
     }
 
+    $('app').innerHTML = h;
+    updateUpNext();
+    tick();
+    requestAnimationFrame(setupScroll);
+  }
+
+  // ---------- Sunday morning: What's Happening Today (TV 1) ----------
+  function header() {
+    const brand = bannerUrl ? `<img src="${bannerUrl}" alt="">`
+      : `<div class="title"><i class="ti ti-plane"></i><span>${RTC.esc(settings.bannerTitle || 'Rock Traffic Control')}</span></div>`;
+    return `<header class="hdr"><div class="brand">${brand}</div><div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div><div class="wx" id="wx">${weatherHtml()}</div></header>`;
+  }
+
+  function mins(sec) {
+    const m = Math.round((sec || 0) / 60);
+    return m ? m + ' min' : '';
+  }
+
+  function renderSunday(events, today) {
+    const sd = sunday;
+    let h = header();
+    h += `<div class="sun-title"><h2>What’s Happening Today</h2><span>${today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>`;
+
+    // Order of service
+    const times = (sd.times || []).map((t) => `<span class="stime">${RTC.fmtTime(new Date(t))}</span>`).join('');
+    const items = (sd.items || []).map((it) => {
+      if (it.type === 'header') return `<div class="oh">${RTC.esc(it.title)}</div>`;
+      const song = it.type === 'song';
+      return `<div class="oi ${song ? 'song' : ''}"><span class="on">${song ? '<i class="ti ti-music"></i> ' : ''}${RTC.esc(it.title)}</span>` +
+        `<span class="ol">${it.key ? RTC.esc(it.key) + ' · ' : ''}${mins(it.length)}</span></div>`;
+    }).join('') || `<div class="empty">${sd.error ? 'Can’t reach Planning Center right now.' : 'No Sunday plan in Planning Center for today.'}</div>`;
+    const order = `<section class="spanel order"><div class="sh"><h3>Order of Service</h3><div class="stimes">${times}</div></div>` +
+      `<div class="body"><div class="inner">${items}</div></div></section>`;
+
+    // Jimmy's jobs and lock up
+    const who = sd.me || 'Jimmy';
+    const jobs = (sd.jobs || []).map((j) => `<div class="job"><div class="jp">${RTC.esc(j.position)}</div>` +
+      `<div class="jt">${RTC.esc(j.team)}${j.service && j.service !== 'Sunday Services' ? ' · ' + RTC.esc(j.service) : ''}</div></div>`).join('') ||
+      '<div class="empty">Nothing scheduled today</div>';
+    const lock = (sd.lockUp || []).length ? sd.lockUp.map((n) => `<div class="lname">${RTC.esc(n)}</div>`).join('')
+      : '<div class="empty">No one scheduled yet</div>';
+    const mid = `<div class="scol"><section class="spanel jobs"><div class="sh"><h3>${RTC.esc(who)}’s Jobs</h3></div>` +
+      `<div class="body"><div class="inner">${jobs}</div></div></section>` +
+      `<section class="spanel lock"><div class="sh"><h3><i class="ti ti-lock"></i> On Lock</h3></div>${lock}</section></div>`;
+
+    // Today's meetings and events from the Planning Center calendar
+    const cal = sideDay(events, today, 'Calendar', true);
+
+    h += `<div class="sun-wrap">${order}${mid}<aside class="side">${cal}</aside></div>`;
     $('app').innerHTML = h;
     updateUpNext();
     tick();
@@ -300,6 +358,8 @@
     if (forceMode === 'slides' || forceMode === 'calendar') return forceMode;
     if (!settings.slideshowOn) return 'calendar';
     const now = new Date(), min = now.getHours() * 60 + now.getMinutes();
+    if (now.getDay() === 0 && settings.sundayStart && settings.sundayEnd) // Sunday has its own hours
+      return min >= toMin(settings.sundayStart) && min < toMin(settings.sundayEnd) ? 'calendar' : 'slides';
     const onDay = (settings.calDays || []).map(Number).indexOf(now.getDay()) >= 0;
     return onDay && min >= toMin(settings.calStart) && min < toMin(settings.calEnd) ? 'calendar' : 'slides';
   }

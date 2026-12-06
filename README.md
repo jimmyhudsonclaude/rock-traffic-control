@@ -9,6 +9,7 @@ The two office TVs that show The Rock's calendar. This replaces Mango Display ($
 - **Up next:** the Today panel on TV 1 shows the next timed event still to come today, with a countdown in the last hour.
 - **TV check-ins:** each Fire Stick checks in every 5 minutes (only when opened by the app, so opening a TV link on a computer doesn't count). If a TV goes quiet for an hour, the script emails Jimmy (7 AM to 9 PM), and again when it's back. The settings page shows when each TV last checked in. The hourly timer is created by running `setup()` in the script editor.
 - **Calendar feed alert:** if the Planning Center feed fails for 2 hours (for example, the subscription link was reset), the script emails Jimmy, and again when it's working. The TVs keep showing the last good copy meanwhile.
+- **Sunday mornings (6 AM to 1 PM, set on the settings page):** TV 1 becomes "What's Happening Today": the order of service and service times from Planning Center Services (Sunday Services), Jimmy's jobs today (every position he's scheduled for, any service type), who's on Lock Up, and today's calendar events. TV 2 shows this week and the next two (for example Dec 6 to 26). The slideshow runs outside those hours. TV 1 only switches once the Planning Center key is saved in the script (see below); until then it shows the normal calendar.
 - **Settings page:** hide routine events, set colors, text size, banner, core values, and which calendars to show. Changes preview live, and the TVs pick them up within 5 minutes.
 
 ## How it works (plain English)
@@ -40,7 +41,17 @@ Then open http://localhost:8790/settings.html
 - **TVs:** shown at the bottom of the settings page. Anyone with a TV link can see the calendar (not change it). Anyone with the settings link can change the TVs. Keep both private.
 - Keys are stored in the Google script (Project Settings, Script Properties). To make new keys, delete `VIEW_KEY` or `ADMIN_KEY` there and run `setup()` again.
 
+## Planning Center key (for the Sunday screen)
+The script reads Planning Center Services with a Personal Access Token that belongs to Jimmy's Planning Center login.
+1. Go to https://api.planningcenteronline.com/oauth/applications, scroll to **Personal Access Tokens**, and click **New Personal Access Token**. Name it "Rock Traffic Control."
+2. Copy the **Application ID** and **Secret**.
+3. In the script (script.google.com > Rock Traffic Control > Project Settings > Script Properties), add `PCO_APP_ID` and `PCO_SECRET` with those values. Never put them in the code.
+4. In the editor, run `testSunday` and check the log shows today's plan.
+5. If the token is ever revoked, TV 1 just goes back to the normal calendar on Sundays.
+
 ## Fixing problems
+- **Sunday screen shows "Can't reach Planning Center":** the token may have been revoked. Make a new one (above) and replace the two Script Properties.
+- **Testing the Sunday screens on another day:** add `&sunday&mock` to a TV link on the Mac.
 - **Slideshow isn't showing:** check that the TV Slideshow folder has photos and that the slideshow is On in settings. New photos can take about 15 minutes to appear.
 - **TV goes dark after a few hours:** on the onn box, Settings > System > Energy (or Power & Energy), set the turn-off-display timer to Never.
 - **Testing on the Mac:** add `&mock` to a TV link for fake events and sample photos, or `&mode=slides` / `&mode=calendar` to force one view.
