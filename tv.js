@@ -228,12 +228,18 @@
   function renderSunday(events, today) {
     const sd = sunday;
     let h = header();
-    h += `<div class="sun-title"><h2>What’s Happening Today</h2><span>${today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</span></div>`;
+    h += `<div class="sun-title"><h2>What’s Happening Today</h2></div>`; // the date is already under the clock
 
     // Order of service
     const times = (sd.times || []).map((t) => `<span class="stime">${RTC.fmtTime(new Date(t))}</span>`).join('');
     const SKIP = /^(up next|what'?s next) sheet$/i; // only used at the Thursday walkthrough
-    const items = (sd.items || []).filter((it) => !SKIP.test((it.title || '').trim())).map((it) => {
+    // Stop after the altar worship section: lock up, meetings, and the rest show elsewhere on the screen.
+    let list = sd.items || [];
+    const altar = list.findIndex((it) => it.type === 'header' && /altar/i.test(it.title || ''));
+    const cutFrom = altar >= 0 ? list.findIndex((it, i) => i > altar && it.type === 'header')
+      : list.findIndex((it) => it.type === 'header' && /after service/i.test(it.title || ''));
+    if (cutFrom > 0) list = list.slice(0, cutFrom);
+    const items = list.filter((it) => !SKIP.test((it.title || '').trim())).map((it) => {
       if (it.type === 'header') return `<div class="oh">${RTC.esc(it.title)}</div>`;
       const song = it.type === 'song';
       return `<div class="oi ${song ? 'song' : ''}"><span class="on">${song ? '<i class="ti ti-music"></i> ' : ''}${RTC.esc(it.title)}</span>` +
