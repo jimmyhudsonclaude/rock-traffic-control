@@ -32,6 +32,34 @@ window.RTC_THEMES = {
     {
       id: 'forest-village', name: 'Forest Village', about: 'Top-down village with paths and an orchard. Samwise swipes a gold sword at each event.',
       css: 'themes/forest-village/theme.css', js: 'themes/forest-village/theme.js', banner: false, sundays: false
+    },
+    {
+      id: 'retro-airfield', name: 'Retro Airfield', about: 'Blue-sky airfield with a runway and hangar. Samwise flies a little prop plane to each event.',
+      css: 'themes/retro-airfield/theme.css', js: 'themes/retro-airfield/theme.js', sundays: false
+    },
+    {
+      id: 'midnight-arcade', name: 'Midnight Arcade', about: 'Indoor retro arcade with neon trim. Samwise plays a tiny arcade cabinet on the calendar.',
+      css: 'themes/midnight-arcade/theme.css', js: 'themes/midnight-arcade/theme.js', sundays: false
+    },
+    {
+      id: 'lazy-beach', name: 'Lazy Beach', about: 'Calm shoreline across both TVs. Samwise relaxes on a lounger in an empty day.',
+      css: 'themes/lazy-beach/theme.css', js: 'themes/lazy-beach/theme.js', sundays: false
+    },
+    {
+      id: 'deep-sea-station', name: 'Deep Sea Station', about: 'Undersea research station. Samwise swims to an event and lets out bubbles.',
+      css: 'themes/deep-sea-station/theme.css', js: 'themes/deep-sea-station/theme.js', sundays: false
+    },
+    {
+      id: 'rainy-bookshop', name: 'Rainy Bookshop', about: 'Cozy two-story bookstore on a rainy day. Samwise bookmarks an event with a tiny book.',
+      css: 'themes/rainy-bookshop/theme.css', js: 'themes/rainy-bookshop/theme.js', sundays: false
+    },
+    {
+      id: 'dinosaur-dig', name: 'Dinosaur Dig', about: 'Sandstone canyon with a fossil dig. Samwise brushes up a fossil tooth on a quiet day.',
+      css: 'themes/dinosaur-dig/theme.css', js: 'themes/dinosaur-dig/theme.js', sundays: false
+    },
+    {
+      id: 'firefly-camp', name: 'Firefly Camp', about: 'Moonlit lake with a campfire and glowing tent. Samwise lets a firefly out at each visit.',
+      css: 'themes/firefly-camp/theme.css', js: 'themes/firefly-camp/theme.js', sundays: false
     }
   ],
   // Theme scripts register here: hooks[id] = { afterRender(ctx), stop() }

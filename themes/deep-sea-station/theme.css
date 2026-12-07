@@ -1,0 +1,200 @@
+/* Deep Sea Station overlays the stock Rock Traffic Control TV pages. */
+body.theme-deep-sea-station {
+  --text: #f4fdff;
+  --muted: #d9eef5;
+  --accent: #88e9e7;
+  --panel: #12374ee8;
+  --panel-today: #145165eb;
+  --line: #91dfe083;
+  --tile: #102d4291;
+  --event: #21465bec;
+  --event-faint: #203c50ed;
+  --accent-ink: #112f3f;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #286989;
+  background-image:
+    linear-gradient(90deg, #102e474c, transparent 60%, #102e474c),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-deep-sea-station.screen-2 { background-position: center, center bottom; }
+body.theme-deep-sea-station #app { gap: .6rem; image-rendering: auto; }
+body.theme-deep-sea-station :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-deep-sea-station .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-deep-sea-station .brand { height: auto; }
+body.theme-deep-sea-station .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-deep-sea-station .title i { display: none; }
+body.theme-deep-sea-station .title span { background: none; color: var(--text); }
+body.theme-deep-sea-station .title b { color: var(--accent); }
+body.theme-deep-sea-station .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-deep-sea-station .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-deep-sea-station .wx { gap: 1rem; }
+body.theme-deep-sea-station .wx .n { font-size: .92rem; }
+body.theme-deep-sea-station .wx i { color: var(--accent); }
+body.theme-deep-sea-station .wx i.cool { color: var(--muted); }
+body.theme-deep-sea-station .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-deep-sea-station .range-title { font-size: 2.5rem; }
+body.theme-deep-sea-station .range-title span { font-size: 1.35rem; }
+body.theme-deep-sea-station .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-deep-sea-station .strip .lbl,
+body.theme-deep-sea-station .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-deep-sea-station .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-deep-sea-station .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-deep-sea-station .cell.other-month { background: var(--panel); }
+body.theme-deep-sea-station .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-deep-sea-station .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-deep-sea-station .dh .num { font-weight: 800; }
+body.theme-deep-sea-station .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-deep-sea-station .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-deep-sea-station :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-deep-sea-station .ev .n { font-weight: 650; }
+body.theme-deep-sea-station .ev .t { color: var(--muted); }
+body.theme-deep-sea-station .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-deep-sea-station :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-deep-sea-station .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-deep-sea-station .bar.faint { opacity: .68; }
+body.theme-deep-sea-station :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-deep-sea-station .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-deep-sea-station .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-deep-sea-station .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-deep-sea-station .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-deep-sea-station .empty { color: var(--muted); }
+body.theme-deep-sea-station .upnext { background: var(--event); border-color: var(--line); }
+body.theme-deep-sea-station .upnext.soon { background: #46504ddc; border-color: #f6ca6c; }
+body.theme-deep-sea-station .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-deep-sea-station .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-deep-sea-station .values .lbl { color: var(--text); }
+body.theme-deep-sea-station .values .txt { color: var(--accent); }
+body.theme-deep-sea-station #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-deep-sea-station .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-deep-sea-station :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-deep-sea-station.slides-on .rtc-adventure-runner { display: none; }
+body.theme-deep-sea-station .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-deep-sea-station .rtc-adventure-runner.run img { animation: deep-sea-station-step .29s steps(1, end) infinite; }
+body.theme-deep-sea-station .rtc-adventure-runner.arrive img { animation: deep-sea-station-hop .48s steps(5, end) both; }
+body.theme-deep-sea-station .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-deep-sea-station .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-deep-sea-station :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-deep-sea-station .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: deep-sea-station-highlight 1.85s ease-out both;
+}
+body.theme-deep-sea-station.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes deep-sea-station-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes deep-sea-station-hop { 35% { transform: translateY(-14%); } }
+@keyframes deep-sea-station-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-deep-sea-station .rtc-adventure-runner { display: none; }
+  body.theme-deep-sea-station .rtc-adventure-runner img,
+  body.theme-deep-sea-station .rtc-adventure-effect,
+  body.theme-deep-sea-station .rtc-adventure-effect::before,
+  body.theme-deep-sea-station .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-deep-sea-station .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-deep-sea-station .rtc-adventure-runner { width: 4.75rem; height: 4.75rem; }
+body.theme-deep-sea-station .rtc-adventure-runner.run img { animation: deep-sea-station-swim .7s ease-in-out infinite; }
+body.theme-deep-sea-station .rtc-adventure-runner.arrive img { animation: none; }
+body.theme-deep-sea-station .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  inset: .83rem .62rem auto auto;
+}
+body.theme-deep-sea-station .rtc-adventure-effect::before,
+body.theme-deep-sea-station .rtc-adventure-effect::after {
+  content: "";
+  position: absolute;
+  border: .11rem solid #abfff7;
+  background: #7bfff82a;
+  border-radius: 50%;
+  pointer-events: none;
+}
+body.theme-deep-sea-station .rtc-adventure-effect::before {
+  width: .39rem; height: .39rem;
+  animation: deep-sea-station-bubble 1.35s ease-out .12s both;
+}
+body.theme-deep-sea-station .rtc-adventure-effect::after {
+  left: .52rem;
+  width: .26rem; height: .26rem;
+  animation: deep-sea-station-bubble 1.43s ease-out .35s both;
+}
+@keyframes deep-sea-station-swim {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-.24rem) rotate(4deg); }
+}
+@keyframes deep-sea-station-bubble {
+  0% { transform: translate(0,.24rem) scale(.7); opacity: 0; }
+  21% { opacity: .92; }
+  100% { transform: translate(.54rem,-1.65rem) scale(1.18); opacity: 0; }
+}

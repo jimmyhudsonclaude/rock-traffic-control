@@ -1,0 +1,183 @@
+/* Retro Airfield overlays the stock Rock Traffic Control TV pages. */
+body.theme-retro-airfield {
+  --text: #f4fbff;
+  --muted: #e0eef3;
+  --accent: #a8e2fa;
+  --panel: #23394deb;
+  --panel-today: #31556ae9;
+  --line: #b8e0ec85;
+  --tile: #172e43a0;
+  --event: #284557ee;
+  --event-faint: #2b4050e8;
+  --accent-ink: #182c37;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #739eac;
+  background-image:
+    linear-gradient(90deg, #1f3a4a33, transparent 60%, #1f3a4a33),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-retro-airfield.screen-2 { background-position: center, center bottom; }
+body.theme-retro-airfield #app { gap: .6rem; image-rendering: auto; }
+body.theme-retro-airfield :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-retro-airfield .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-retro-airfield .brand { height: auto; }
+body.theme-retro-airfield .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-retro-airfield .title i { display: none; }
+body.theme-retro-airfield .title span { background: none; color: var(--text); }
+body.theme-retro-airfield .title b { color: var(--accent); }
+body.theme-retro-airfield .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-retro-airfield .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-retro-airfield .wx { gap: 1rem; }
+body.theme-retro-airfield .wx .n { font-size: .92rem; }
+body.theme-retro-airfield .wx i { color: var(--accent); }
+body.theme-retro-airfield .wx i.cool { color: var(--muted); }
+body.theme-retro-airfield .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-retro-airfield .range-title { font-size: 2.5rem; }
+body.theme-retro-airfield .range-title span { font-size: 1.35rem; }
+body.theme-retro-airfield .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-retro-airfield .strip .lbl,
+body.theme-retro-airfield .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-retro-airfield .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-retro-airfield .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-retro-airfield .cell.other-month { background: var(--panel); }
+body.theme-retro-airfield .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-retro-airfield .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-retro-airfield .dh .num { font-weight: 800; }
+body.theme-retro-airfield .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-retro-airfield .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-retro-airfield :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-retro-airfield .ev .n { font-weight: 650; }
+body.theme-retro-airfield .ev .t { color: var(--muted); }
+body.theme-retro-airfield .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-retro-airfield :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-retro-airfield .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-retro-airfield .bar.faint { opacity: .68; }
+body.theme-retro-airfield :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-retro-airfield .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-retro-airfield .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-retro-airfield .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-retro-airfield .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-retro-airfield .empty { color: var(--muted); }
+body.theme-retro-airfield .upnext { background: var(--event); border-color: var(--line); }
+body.theme-retro-airfield .upnext.soon { background: #4e4338e8; border-color: #f6ca6c; }
+body.theme-retro-airfield .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-retro-airfield .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-retro-airfield .values .lbl { color: var(--text); }
+body.theme-retro-airfield .values .txt { color: var(--accent); }
+body.theme-retro-airfield #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-retro-airfield .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-retro-airfield :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-retro-airfield.slides-on .rtc-adventure-runner { display: none; }
+body.theme-retro-airfield .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-retro-airfield .rtc-adventure-runner.run img { animation: retro-airfield-step .29s steps(1, end) infinite; }
+body.theme-retro-airfield .rtc-adventure-runner.arrive img { animation: retro-airfield-hop .48s steps(5, end) both; }
+body.theme-retro-airfield .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-retro-airfield .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-retro-airfield :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-retro-airfield .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: retro-airfield-highlight 1.85s ease-out both;
+}
+body.theme-retro-airfield.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes retro-airfield-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes retro-airfield-hop { 35% { transform: translateY(-14%); } }
+@keyframes retro-airfield-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-retro-airfield .rtc-adventure-runner { display: none; }
+  body.theme-retro-airfield .rtc-adventure-runner img,
+  body.theme-retro-airfield .rtc-adventure-costume,
+  body.theme-retro-airfield .rtc-adventure-costume::after { animation: none !important; }
+  body.theme-retro-airfield .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-retro-airfield .rtc-adventure-runner { width: 6.4rem; height: 3.75rem; }
+body.theme-retro-airfield .rtc-adventure-runner.run img,
+body.theme-retro-airfield .rtc-adventure-runner.arrive img { animation: none; }
+body.theme-retro-airfield .rtc-adventure-runner.arrive .rtc-adventure-costume { animation: retro-airfield-arrival .48s ease-out both; }
+body.theme-retro-airfield .rtc-adventure-runner.arrive.left .rtc-adventure-costume { animation: retro-airfield-arrival-left .48s ease-out both; }
+body.theme-retro-airfield .rtc-adventure-lit::after {
+  border: .17rem dashed #ffe09a;
+  box-shadow: inset 0 0 .75rem #ffd07185;
+}
+@keyframes retro-airfield-arrival {
+  0% { transform: translateY(-.25rem) rotate(5deg); }
+  48% { transform: translateY(.15rem) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@keyframes retro-airfield-arrival-left {
+  0% { transform: scaleX(-1) translateY(-.25rem) rotate(5deg); }
+  48% { transform: scaleX(-1) translateY(.15rem) rotate(-3deg); }
+  100% { transform: scaleX(-1) translateY(0) rotate(0); }
+}

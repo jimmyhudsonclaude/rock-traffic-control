@@ -1,0 +1,226 @@
+/* Dinosaur Dig overlays the stock Rock Traffic Control TV pages. */
+body.theme-dinosaur-dig {
+  --text: #fff9ee;
+  --muted: #f5e4d3;
+  --accent: #ffdc91;
+  --panel: #42332fec;
+  --panel-today: #634c3aed;
+  --line: #f4d1a581;
+  --tile: #412c2b92;
+  --event: #53392deb;
+  --event-faint: #463637eb;
+  --accent-ink: #3b281e;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #a96c52;
+  background-image:
+    linear-gradient(90deg, #3e2d303b, transparent 60%, #3e2d303b),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-dinosaur-dig.screen-2 { background-position: center, center bottom; }
+body.theme-dinosaur-dig #app { gap: .6rem; image-rendering: auto; }
+body.theme-dinosaur-dig :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-dinosaur-dig .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-dinosaur-dig .brand { height: auto; }
+body.theme-dinosaur-dig .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-dinosaur-dig .title i { display: none; }
+body.theme-dinosaur-dig .title span { background: none; color: var(--text); }
+body.theme-dinosaur-dig .title b { color: var(--accent); }
+body.theme-dinosaur-dig .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-dinosaur-dig .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-dinosaur-dig .wx { gap: 1rem; }
+body.theme-dinosaur-dig .wx .n { font-size: .92rem; }
+body.theme-dinosaur-dig .wx i { color: var(--accent); }
+body.theme-dinosaur-dig .wx i.cool { color: var(--muted); }
+body.theme-dinosaur-dig .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-dinosaur-dig .range-title { font-size: 2.5rem; }
+body.theme-dinosaur-dig .range-title span { font-size: 1.35rem; }
+body.theme-dinosaur-dig .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-dinosaur-dig .strip .lbl,
+body.theme-dinosaur-dig .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-dinosaur-dig .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-dinosaur-dig .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-dinosaur-dig .cell.other-month { background: var(--panel); }
+body.theme-dinosaur-dig .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-dinosaur-dig .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-dinosaur-dig .dh .num { font-weight: 800; }
+body.theme-dinosaur-dig .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-dinosaur-dig .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-dinosaur-dig :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-dinosaur-dig .ev .n { font-weight: 650; }
+body.theme-dinosaur-dig .ev .t { color: var(--muted); }
+body.theme-dinosaur-dig .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-dinosaur-dig :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-dinosaur-dig .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-dinosaur-dig .bar.faint { opacity: .68; }
+body.theme-dinosaur-dig :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-dinosaur-dig .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-dinosaur-dig .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-dinosaur-dig .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-dinosaur-dig .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-dinosaur-dig .empty { color: var(--muted); }
+body.theme-dinosaur-dig .upnext { background: var(--event); border-color: var(--line); }
+body.theme-dinosaur-dig .upnext.soon { background: #68462ee8; border-color: #f6ca6c; }
+body.theme-dinosaur-dig .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-dinosaur-dig .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-dinosaur-dig .values .lbl { color: var(--text); }
+body.theme-dinosaur-dig .values .txt { color: var(--accent); }
+body.theme-dinosaur-dig #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-dinosaur-dig .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-dinosaur-dig :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-dinosaur-dig.slides-on .rtc-adventure-runner { display: none; }
+body.theme-dinosaur-dig .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-dinosaur-dig .rtc-adventure-runner.run img { animation: dinosaur-dig-step .29s steps(1, end) infinite; }
+body.theme-dinosaur-dig .rtc-adventure-runner.arrive img { animation: dinosaur-dig-hop .48s steps(5, end) both; }
+body.theme-dinosaur-dig .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-dinosaur-dig .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-dinosaur-dig :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-dinosaur-dig .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: dinosaur-dig-highlight 1.85s ease-out both;
+}
+body.theme-dinosaur-dig.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes dinosaur-dig-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes dinosaur-dig-hop { 35% { transform: translateY(-14%); } }
+@keyframes dinosaur-dig-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-dinosaur-dig .rtc-adventure-runner { display: none; }
+  body.theme-dinosaur-dig .rtc-adventure-runner img,
+  body.theme-dinosaur-dig .rtc-adventure-effect,
+  body.theme-dinosaur-dig .rtc-adventure-effect::before,
+  body.theme-dinosaur-dig .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-dinosaur-dig .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-dinosaur-dig .rtc-adventure-runner { width: 4.55rem; height: 4.55rem; }
+body.theme-dinosaur-dig .rtc-adventure-runner.arrive img { animation: none; }
+body.theme-dinosaur-dig .rtc-dig-dust { display: none; }
+body.theme-dinosaur-dig .rtc-adventure-runner.arrive .rtc-dig-dust {
+  display: block;
+  position: absolute;
+  left: 96%;
+  bottom: .57rem;
+  width: .13rem;
+  height: .13rem;
+  background: #f5d5a0;
+  box-shadow: .26rem -.15rem #e6bd8a, .45rem .03rem #f6d7a3;
+  animation: dinosaur-dig-dust .78s ease-out .24s both;
+}
+body.theme-dinosaur-dig .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  left: 73%;
+  bottom: .31rem;
+  width: 1.93rem;
+  height: 1.5rem;
+}
+body.theme-dinosaur-dig .rtc-adventure-effect::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: .64rem;
+  width: 1.5rem;
+  height: .3rem;
+  background: linear-gradient(90deg,#764a39 0 66%,#f8dda6 66% 86%,#fff0c9 86%);
+  transform-origin: 6% 50%;
+  animation: dinosaur-dig-brush 1.1s steps(8,end) both;
+}
+body.theme-dinosaur-dig .rtc-adventure-effect::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: .85rem;
+  height: .88rem;
+  background: linear-gradient(125deg,#fff6d2 60%,#d4b187 60%);
+  clip-path: polygon(14% 0,83% 0,100% 27%,72% 48%,55% 70%,37% 100%,27% 64%,18% 44%,0 25%);
+  animation: dinosaur-dig-fossil 2.04s ease-out both;
+}
+@keyframes dinosaur-dig-brush {
+  0%,100% { opacity: 0; transform: translateY(-.1rem) rotate(20deg); }
+  18%,70% { opacity: 1; transform: translateX(.09rem) rotate(34deg); }
+  43%,87% { opacity: 1; transform: translateX(.24rem) rotate(14deg); }
+}
+@keyframes dinosaur-dig-fossil {
+  0%,35%,100% { opacity: 0; transform: translateY(.24rem); }
+  62%,89% { opacity: 1; transform: translateY(0); }
+}
+@keyframes dinosaur-dig-dust {
+  0%,100% { opacity: 0; }
+  25% { opacity: .95; transform: translate(.12rem,-.15rem); }
+  100% { transform: translate(.43rem,-.58rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-dinosaur-dig .rtc-adventure-runner .rtc-dig-dust { animation: none; display: none; }
+}

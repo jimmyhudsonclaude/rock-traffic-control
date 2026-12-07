@@ -1,0 +1,187 @@
+/* Rainy Bookshop overlays the stock Rock Traffic Control TV pages. */
+body.theme-rainy-bookshop {
+  --text: #fff7e6;
+  --muted: #eee1ce;
+  --accent: #f6d49c;
+  --panel: #32273be9;
+  --panel-today: #4c3b41ee;
+  --line: #e5c9a984;
+  --tile: #2d243497;
+  --event: #473447ef;
+  --event-faint: #403142e8;
+  --accent-ink: #36262d;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #493140;
+  background-image:
+    linear-gradient(90deg, #35253643, transparent 60%, #35253643),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-rainy-bookshop.screen-2 { background-position: center, center bottom; }
+body.theme-rainy-bookshop #app { gap: .6rem; image-rendering: auto; }
+body.theme-rainy-bookshop :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-rainy-bookshop .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-rainy-bookshop .brand { height: auto; }
+body.theme-rainy-bookshop .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-rainy-bookshop .title i { display: none; }
+body.theme-rainy-bookshop .title span { background: none; color: var(--text); }
+body.theme-rainy-bookshop .title b { color: var(--accent); }
+body.theme-rainy-bookshop .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-rainy-bookshop .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-rainy-bookshop .wx { gap: 1rem; }
+body.theme-rainy-bookshop .wx .n { font-size: .92rem; }
+body.theme-rainy-bookshop .wx i { color: var(--accent); }
+body.theme-rainy-bookshop .wx i.cool { color: var(--muted); }
+body.theme-rainy-bookshop .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-rainy-bookshop .range-title { font-size: 2.5rem; }
+body.theme-rainy-bookshop .range-title span { font-size: 1.35rem; }
+body.theme-rainy-bookshop .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-rainy-bookshop .strip .lbl,
+body.theme-rainy-bookshop .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-rainy-bookshop .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-rainy-bookshop .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-rainy-bookshop .cell.other-month { background: var(--panel); }
+body.theme-rainy-bookshop .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-rainy-bookshop .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-rainy-bookshop .dh .num { font-weight: 800; }
+body.theme-rainy-bookshop .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-rainy-bookshop .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-rainy-bookshop :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-rainy-bookshop .ev .n { font-weight: 650; }
+body.theme-rainy-bookshop .ev .t { color: var(--muted); }
+body.theme-rainy-bookshop .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-rainy-bookshop :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-rainy-bookshop .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-rainy-bookshop .bar.faint { opacity: .68; }
+body.theme-rainy-bookshop :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-rainy-bookshop .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-rainy-bookshop .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-rainy-bookshop .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-rainy-bookshop .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-rainy-bookshop .empty { color: var(--muted); }
+body.theme-rainy-bookshop .upnext { background: var(--event); border-color: var(--line); }
+body.theme-rainy-bookshop .upnext.soon { background: #584632ec; border-color: #f6ca6c; }
+body.theme-rainy-bookshop .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-rainy-bookshop .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-rainy-bookshop .values .lbl { color: var(--text); }
+body.theme-rainy-bookshop .values .txt { color: var(--accent); }
+body.theme-rainy-bookshop #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-rainy-bookshop .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-rainy-bookshop :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-rainy-bookshop.slides-on .rtc-adventure-runner { display: none; }
+body.theme-rainy-bookshop .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-rainy-bookshop .rtc-adventure-runner.run img { animation: rainy-bookshop-step .29s steps(1, end) infinite; }
+body.theme-rainy-bookshop .rtc-adventure-runner.arrive img { animation: rainy-bookshop-hop .48s steps(5, end) both; }
+body.theme-rainy-bookshop .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-rainy-bookshop .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-rainy-bookshop :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-rainy-bookshop .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: rainy-bookshop-highlight 1.85s ease-out both;
+}
+body.theme-rainy-bookshop.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes rainy-bookshop-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes rainy-bookshop-hop { 35% { transform: translateY(-14%); } }
+@keyframes rainy-bookshop-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-rainy-bookshop .rtc-adventure-runner { display: none; }
+  body.theme-rainy-bookshop .rtc-adventure-runner img,
+  body.theme-rainy-bookshop .rtc-adventure-effect,
+  body.theme-rainy-bookshop .rtc-adventure-effect::before,
+  body.theme-rainy-bookshop .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-rainy-bookshop .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-rainy-bookshop .rtc-adventure-runner { width: 5.55rem; height: 4.3rem; }
+body.theme-rainy-bookshop .rtc-adventure-runner .rtc-cozy-closed { display: none; }
+body.theme-rainy-bookshop .rtc-adventure-runner.run .rtc-cozy-main { display: none; }
+body.theme-rainy-bookshop .rtc-adventure-runner.run .rtc-cozy-closed { display: block; }
+body.theme-rainy-bookshop .rtc-adventure-runner.arrive img { animation: none; }
+body.theme-rainy-bookshop .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  left: 66%;
+  top: 61%;
+  width: .32rem;
+  height: .81rem;
+  background: #ffe098;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+  animation: rainy-bookshop-bookmark 1.92s ease-out both;
+}
+@keyframes rainy-bookshop-bookmark {
+  0% { transform: translate(.15rem,-.53rem) rotate(12deg); opacity: 0; }
+  22% { opacity: 1; }
+  53%, 81% { transform: translate(0,.09rem) rotate(0); opacity: 1; }
+  100% { transform: translate(0,.09rem); opacity: 0; }
+}

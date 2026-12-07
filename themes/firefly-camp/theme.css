@@ -1,0 +1,225 @@
+/* Firefly Camp overlays the stock Rock Traffic Control TV pages. */
+body.theme-firefly-camp {
+  --text: #fff8e1;
+  --muted: #e9ecd7;
+  --accent: #ffe299;
+  --panel: #233a39ec;
+  --panel-today: #455447e9;
+  --line: #dbdfac78;
+  --tile: #142e34a0;
+  --event: #344b45eb;
+  --event-faint: #2c423fee;
+  --accent-ink: #2c3234;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #28434c;
+  background-image:
+    linear-gradient(90deg, #1c2e3b45, transparent 60%, #1c2e3b45),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-firefly-camp.screen-2 { background-position: center, center bottom; }
+body.theme-firefly-camp #app { gap: .6rem; image-rendering: auto; }
+body.theme-firefly-camp :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-firefly-camp .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-firefly-camp .brand { height: auto; }
+body.theme-firefly-camp .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-firefly-camp .title i { display: none; }
+body.theme-firefly-camp .title span { background: none; color: var(--text); }
+body.theme-firefly-camp .title b { color: var(--accent); }
+body.theme-firefly-camp .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-firefly-camp .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-firefly-camp .wx { gap: 1rem; }
+body.theme-firefly-camp .wx .n { font-size: .92rem; }
+body.theme-firefly-camp .wx i { color: var(--accent); }
+body.theme-firefly-camp .wx i.cool { color: var(--muted); }
+body.theme-firefly-camp .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-firefly-camp .range-title { font-size: 2.5rem; }
+body.theme-firefly-camp .range-title span { font-size: 1.35rem; }
+body.theme-firefly-camp .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-firefly-camp .strip .lbl,
+body.theme-firefly-camp .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-firefly-camp .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-firefly-camp .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-firefly-camp .cell.other-month { background: var(--panel); }
+body.theme-firefly-camp .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-firefly-camp .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-firefly-camp .dh .num { font-weight: 800; }
+body.theme-firefly-camp .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-firefly-camp .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-firefly-camp :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-firefly-camp .ev .n { font-weight: 650; }
+body.theme-firefly-camp .ev .t { color: var(--muted); }
+body.theme-firefly-camp .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-firefly-camp :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-firefly-camp .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-firefly-camp .bar.faint { opacity: .68; }
+body.theme-firefly-camp :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-firefly-camp .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-firefly-camp .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-firefly-camp .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-firefly-camp .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-firefly-camp .empty { color: var(--muted); }
+body.theme-firefly-camp .upnext { background: var(--event); border-color: var(--line); }
+body.theme-firefly-camp .upnext.soon { background: #544934e6; border-color: #f6ca6c; }
+body.theme-firefly-camp .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-firefly-camp .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-firefly-camp .values .lbl { color: var(--text); }
+body.theme-firefly-camp .values .txt { color: var(--accent); }
+body.theme-firefly-camp #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-firefly-camp .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-firefly-camp :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-firefly-camp.slides-on .rtc-adventure-runner { display: none; }
+body.theme-firefly-camp .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-firefly-camp .rtc-adventure-runner.run img { animation: firefly-camp-step .29s steps(1, end) infinite; }
+body.theme-firefly-camp .rtc-adventure-runner.arrive img { animation: firefly-camp-hop .48s steps(5, end) both; }
+body.theme-firefly-camp .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-firefly-camp .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-firefly-camp :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-firefly-camp .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: firefly-camp-highlight 1.85s ease-out both;
+}
+body.theme-firefly-camp.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes firefly-camp-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes firefly-camp-hop { 35% { transform: translateY(-14%); } }
+@keyframes firefly-camp-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-firefly-camp .rtc-adventure-runner { display: none; }
+  body.theme-firefly-camp .rtc-adventure-runner img,
+  body.theme-firefly-camp .rtc-adventure-effect,
+  body.theme-firefly-camp .rtc-adventure-effect::before,
+  body.theme-firefly-camp .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-firefly-camp .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-firefly-camp .rtc-adventure-runner { width: 4.4rem; height: 4.4rem; }
+body.theme-firefly-camp .rtc-adventure-runner.arrive img { animation: none; }
+body.theme-firefly-camp .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  left: 76%;
+  bottom: .29rem;
+  width: .83rem;
+  height: .96rem;
+  border: .11rem solid #a2c8a8;
+  border-radius: .16rem .16rem .19rem .19rem;
+  background: #45775b8c;
+  animation: firefly-camp-jar 2.25s ease-out both;
+}
+body.theme-firefly-camp .rtc-adventure-effect::after {
+  content: "";
+  position: absolute;
+  left: .17rem;
+  top: .28rem;
+  width: .24rem;
+  height: .24rem;
+  background: #fff3ad;
+  box-shadow: 0 0 .48rem #f4df68;
+  animation: firefly-camp-rise 1.65s ease-out .22s both;
+}
+body.theme-firefly-camp .cell.rtc-adventure-lit::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: .14rem;
+  left: .14rem;
+  width: .24rem;
+  height: .24rem;
+  background: #fff2ab;
+  box-shadow: 0 0 .64rem #eed97a;
+  pointer-events: none;
+  animation: firefly-camp-trace 2.15s linear both;
+}
+body.theme-firefly-camp.slides-on .cell.rtc-adventure-lit::before { display: none; }
+@keyframes firefly-camp-jar {
+  0%,100% { opacity: 0; }
+  18%,88% { opacity: 1; }
+}
+@keyframes firefly-camp-rise {
+  0% { transform: translate(0,0) scale(.72); opacity: 0; }
+  22% { opacity: 1; }
+  50% { transform: translate(.5rem,-1.4rem) scale(1.15); opacity: .92; }
+  100% { transform: translate(.28rem,-2.6rem) scale(.68); opacity: 0; }
+}
+@keyframes firefly-camp-trace {
+  0% { transform: translate(0,0); opacity: 0; }
+  11% { opacity: 1; }
+  27% { transform: translate(var(--rtc-firefly-width),0); opacity: 1; }
+  52% { transform: translate(var(--rtc-firefly-width),var(--rtc-firefly-height)); opacity: .8; }
+  77% { transform: translate(0,var(--rtc-firefly-height)); opacity: .95; }
+  96%,100% { transform: translate(0,0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-firefly-camp .cell.rtc-adventure-lit::before { display: none; }
+}

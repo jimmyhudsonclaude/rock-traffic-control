@@ -1,0 +1,188 @@
+/* Lazy Beach overlays the stock Rock Traffic Control TV pages. */
+body.theme-lazy-beach {
+  --text: #fffaf0;
+  --muted: #eff1df;
+  --accent: #ffda9e;
+  --panel: #24494ce8;
+  --panel-today: #365a55ed;
+  --line: #c8e6de80;
+  --tile: #19394394;
+  --event: #2c4c4deb;
+  --event-faint: #355357e6;
+  --accent-ink: #1f3537;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #72b6ba;
+  background-image:
+    linear-gradient(90deg, #1a454635, transparent 60%, #1a454635),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-lazy-beach.screen-2 { background-position: center, center bottom; }
+body.theme-lazy-beach #app { gap: .6rem; image-rendering: auto; }
+body.theme-lazy-beach :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-lazy-beach .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-lazy-beach .brand { height: auto; }
+body.theme-lazy-beach .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-lazy-beach .title i { display: none; }
+body.theme-lazy-beach .title span { background: none; color: var(--text); }
+body.theme-lazy-beach .title b { color: var(--accent); }
+body.theme-lazy-beach .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-lazy-beach .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-lazy-beach .wx { gap: 1rem; }
+body.theme-lazy-beach .wx .n { font-size: .92rem; }
+body.theme-lazy-beach .wx i { color: var(--accent); }
+body.theme-lazy-beach .wx i.cool { color: var(--muted); }
+body.theme-lazy-beach .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-lazy-beach .range-title { font-size: 2.5rem; }
+body.theme-lazy-beach .range-title span { font-size: 1.35rem; }
+body.theme-lazy-beach .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-lazy-beach .strip .lbl,
+body.theme-lazy-beach .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-lazy-beach .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-lazy-beach .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-lazy-beach .cell.other-month { background: var(--panel); }
+body.theme-lazy-beach .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-lazy-beach .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-lazy-beach .dh .num { font-weight: 800; }
+body.theme-lazy-beach .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-lazy-beach .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-lazy-beach :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-lazy-beach .ev .n { font-weight: 650; }
+body.theme-lazy-beach .ev .t { color: var(--muted); }
+body.theme-lazy-beach .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-lazy-beach :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-lazy-beach .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-lazy-beach .bar.faint { opacity: .68; }
+body.theme-lazy-beach :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-lazy-beach .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-lazy-beach .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-lazy-beach .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-lazy-beach .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-lazy-beach .empty { color: var(--muted); }
+body.theme-lazy-beach .upnext { background: var(--event); border-color: var(--line); }
+body.theme-lazy-beach .upnext.soon { background: #56553ee2; border-color: #f6ca6c; }
+body.theme-lazy-beach .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-lazy-beach .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-lazy-beach .values .lbl { color: var(--text); }
+body.theme-lazy-beach .values .txt { color: var(--accent); }
+body.theme-lazy-beach #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-lazy-beach .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-lazy-beach :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-lazy-beach.slides-on .rtc-adventure-runner { display: none; }
+body.theme-lazy-beach .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-lazy-beach .rtc-adventure-runner.run img { animation: lazy-beach-step .29s steps(1, end) infinite; }
+body.theme-lazy-beach .rtc-adventure-runner.arrive img { animation: lazy-beach-hop .48s steps(5, end) both; }
+body.theme-lazy-beach .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-lazy-beach .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-lazy-beach :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-lazy-beach .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: lazy-beach-highlight 1.85s ease-out both;
+}
+body.theme-lazy-beach.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes lazy-beach-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes lazy-beach-hop { 35% { transform: translateY(-14%); } }
+@keyframes lazy-beach-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-lazy-beach .rtc-adventure-runner { display: none; }
+  body.theme-lazy-beach .rtc-adventure-runner img,
+  body.theme-lazy-beach .rtc-adventure-costume,
+  body.theme-lazy-beach .rtc-adventure-costume::after { animation: none !important; }
+  body.theme-lazy-beach .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-lazy-beach .rtc-adventure-runner { width: 7.8rem; height: 5rem; }
+body.theme-lazy-beach .rtc-adventure-runner .rtc-sam-peek {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+body.theme-lazy-beach .rtc-adventure-runner.arrive .rtc-sam-main { animation: none; }
+body.theme-lazy-beach .rtc-adventure-runner.arrive .rtc-adventure-costume { animation: lazy-beach-settle 4.85s ease-in-out both; }
+body.theme-lazy-beach .rtc-adventure-runner.arrive .rtc-sam-peek { animation: lazy-beach-peek 4.85s steps(1, end) both; }
+@keyframes lazy-beach-settle {
+  0% { opacity: 0; transform: translateY(.18rem); }
+  10%, 95% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(.1rem); }
+}
+@keyframes lazy-beach-peek {
+  0%, 74%, 100% { opacity: 0; }
+  61% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-lazy-beach .rtc-adventure-runner:not([hidden]) { display: block; }
+  body.theme-lazy-beach.slides-on .rtc-adventure-runner { display: none; }
+  body.theme-lazy-beach .rtc-adventure-runner .rtc-adventure-costume,
+  body.theme-lazy-beach .rtc-adventure-runner .rtc-sam-peek { animation: none; }
+}
