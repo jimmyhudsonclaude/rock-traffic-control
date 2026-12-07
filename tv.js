@@ -167,8 +167,21 @@
     if (!PREVIEW && now.getHours() === 3 && lastReloadDay !== today) { lastReloadDay = today; location.reload(); }
   }
 
-  // In the settings preview, "Calendar" always shows the weekday calendar (in the chosen theme), even on a Sunday.
-  const isSunday = () => !FORCE_WEEKDAY && !(PREVIEW && forceMode === 'calendar') && (FORCE_SUNDAY || new Date().getDay() === 0);
+  // Sunday screens? The settings preview can force either look ("Calendar" = weekday, "Sundays" = Sunday).
+  // A Sunday can be switched to the weekday look on the settings page (settings.sundayWeekday = that Sunday's date).
+  const isSunday = () => {
+    if (PREVIEW && forceMode === 'sunday') return true;
+    if (FORCE_WEEKDAY || (PREVIEW && forceMode === 'calendar')) return false;
+    if (FORCE_SUNDAY) return true;
+    return new Date().getDay() === 0 && settings.sundayWeekday !== RTC.ymd(new Date());
+  };
+  const sundayOn = (k) => (settings.sundayPanels || []).indexOf(k) >= 0;
+  // The Sunday plan to show. The settings preview uses sample data when Planning Center has none (any day but Sunday).
+  function sundayData() {
+    if (sunday && sunday.connected) return sunday;
+    if (PREVIEW && forceMode === 'sunday') return Object.assign(RTC.sampleSunday(), { sample: true });
+    return null;
+  }
 
   // ---------- themes ----------
   // The saved theme (or ?theme= for testing). Themes marked sundays:false use Original on Sundays.
@@ -222,12 +235,12 @@
     const events = RTC.normalize(raw, settings);
     todayEvents = events;
     // Sunday: TV 1 becomes "What's Happening Today" (once Planning Center is connected)
-    if (SCREEN === 1 && isSunday() && sunday && sunday.connected) return renderSunday(events, today);
+    if (SCREEN === 1 && isSunday() && sundayData()) return renderSunday(events, today);
     const thisWeek = RTC.weekStart(today);
     // Sunday: TV 2 shows this week and the next two. Other days: the weeks after TV 1's two.
     const sun2 = SCREEN === 2 && isSunday();
     const start = SCREEN === 1 || sun2 ? thisWeek : RTC.addDays(thisWeek, 14);
-    const weeks = SCREEN === 1 ? 2 : sun2 ? 3 : Math.min(6, Math.max(2, Number(settings.tv2Weeks) || 4));
+    const weeks = SCREEN === 1 ? 2 : sun2 ? (Number(settings.sundayTv2Weeks) === 2 ? 2 : 3) : Math.min(6, Math.max(2, Number(settings.tv2Weeks) || 4));
     const { weeks: wk, strip } = RTC.buildWeeks(events, start, weeks, settings);
     const end = RTC.addDays(start, weeks * 7 - 1);
 
@@ -284,9 +297,9 @@
   }
 
   function renderSunday(events, today) {
-    const sd = sunday;
+    const sd = sundayData();
     let h = header();
-    h += `<div class="sun-title"><h2>What’s Happening Today</h2></div>`; // the date is already under the clock
+    h += `<div class="sun-title"><h2>${RTC.esc(settings.sundayTitle || '')}</h2>${sd.sample ? '<span>Sample data</span>' : ''}</div>`; // the date is already under the clock
 
     // Order of service
     const times = (sd.times || []).map((t) => `<span class="stime">${RTC.fmtTime(new Date(t))}</span>`).join('');
@@ -324,15 +337,20 @@
       '<div class="empty">Nothing scheduled today</div>';
     const lock = (sd.lockUp || []).length ? sd.lockUp.map((n) => `<div class="lname">${RTC.esc(n)}</div>`).join('')
       : '<div class="empty">No one scheduled yet</div>';
-    const mid = `<div class="scol"><section class="spanel jobs"><div class="sh"><h3>${RTC.esc(who)}’s Jobs</h3></div>` +
-      `<div class="body"><div class="inner">${jobs}</div></div></section>` +
-      questionsHtml(sd) +
-      `<section class="spanel lock"><div class="sh"><h3><i class="ti ti-lock"></i> Lock Up</h3></div>${lock}</section></div>`;
+    const midInner = (sundayOn('jobs') ? `<section class="spanel jobs"><div class="sh"><h3>${RTC.esc(who)}’s Jobs</h3></div>` +
+      `<div class="body"><div class="inner">${jobs}</div></div></section>` : '') +
+      (sundayOn('questions') ? questionsHtml(sd) : '') +
+      (sundayOn('lock') ? `<section class="spanel lock"><div class="sh"><h3><i class="ti ti-lock"></i> Lock Up</h3></div>${lock}</section>` : '');
+    const mid = midInner ? `<div class="scol">${midInner}</div>` : '';
 
     // Today's meetings and events from the Planning Center calendar
-    const cal = sideDay(events, today, 'Calendar', true);
-
-    h += `<div class="sun-wrap">${order}${mid}<aside class="side">${cal}<section class="spanel radar"><div id="radar-slot"></div></section></aside></div>`;
+    const cal = sundayOn('calendar') ? sideDay(events, today, 'Calendar', true) : '';
+    const rad = sundayOn('radar') ? '<section class="spanel radar"><div id="radar-slot"></div></section>' : '';
+    const side = cal || rad ? `<aside class="side">${cal}${rad}</aside>` : '';
+    const showOrder = sundayOn('order');
+    // Classes let the remaining boxes stretch to fill the space.
+    const cls = [showOrder ? '' : 'no-order', mid ? '' : 'no-mid', side ? '' : 'no-side'].filter(Boolean).join(' ');
+    h += `<div class="sun-wrap ${cls}">${showOrder ? order : ''}${mid}${side}</div>`;
     $('app').innerHTML = h;
     placeRadar();
     updateUpNext();
@@ -524,6 +542,7 @@
 
   function wantMode() {
     if (forceMode === 'slides' || forceMode === 'calendar') return forceMode;
+    if (forceMode === 'sunday') return 'calendar';
     if (!settings.slideshowOn) return 'calendar';
     const now = new Date(), min = now.getHours() * 60 + now.getMinutes();
     if (now.getDay() === 0 && settings.sundayStart && settings.sundayEnd) // Sunday has its own hours

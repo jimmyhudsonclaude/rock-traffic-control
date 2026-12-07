@@ -68,7 +68,7 @@
 
   // ---------- drawing each section ----------
   function renderAll() {
-    renderTheme(); renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderSlides(); renderFlags(); renderStatus(); renderLinks();
+    renderTheme(); renderSunday(); renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderSlides(); renderFlags(); renderStatus(); renderLinks();
   }
 
   function seg(id, value, onPick) {
@@ -77,6 +77,31 @@
       b.classList.toggle('on', String(b.dataset.v) === String(value));
       b.onclick = () => { onPick(b.dataset.v); seg(id, b.dataset.v, onPick); changed(); };
     });
+  }
+
+  // ---------- Sundays ----------
+  const SUN_PANELS = [['order', 'Order of Service'], ['jobs', 'Your jobs'], ['questions', 'Questions'], ['lock', 'Lock Up'], ['calendar', 'Today’s calendar'], ['radar', 'Radar']];
+  // The Sunday the weekday-look switch applies to: today if it's Sunday, otherwise the coming Sunday.
+  function comingSunday() { const d = new Date(); return RTC.addDays(d, (7 - d.getDay()) % 7); }
+  function renderSunday() {
+    const sun = RTC.ymd(comingSunday());
+    const label = comingSunday().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    const weekday = s.sundayWeekday === sun;
+    seg('sun-look', weekday ? 'weekday' : 'sunday', (v) => { s.sundayWeekday = v === 'weekday' ? sun : ''; renderSunday(); });
+    $('sun-look-hint').textContent = weekday
+      ? `${label} will show the regular weekday screens in your chosen theme. It goes back to the Sunday look on its own after that day.`
+      : `${label} shows the Sunday screens. Pick Weekday look to show the regular calendar instead, just for that day.`;
+    const box = $('sun-panels');
+    const on = s.sundayPanels || [];
+    box.innerHTML = SUN_PANELS.map(([k, n]) => `<button data-v="${k}" class="${on.includes(k) ? 'on' : ''}">${n}</button>`).join('');
+    box.querySelectorAll('button').forEach((b) => b.onclick = () => {
+      const k = b.dataset.v, cur = s.sundayPanels || [];
+      s.sundayPanels = cur.includes(k) ? cur.filter((x) => x !== k) : SUN_PANELS.map((p) => p[0]).filter((x) => x === k || cur.includes(x));
+      renderSunday(); changed();
+    });
+    seg('sun-weeks', Number(s.sundayTv2Weeks) === 2 ? 2 : 3, (v) => { s.sundayTv2Weeks = +v; });
+    $('sun-title').value = s.sundayTitle || '';
+    $('sun-title').oninput = (e) => { s.sundayTitle = e.target.value; changed(); };
   }
 
   function renderTheme() {

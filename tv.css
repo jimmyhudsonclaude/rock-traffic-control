@@ -166,6 +166,10 @@ body.slides-on #status { display: none; }
 .job { padding: 0.6rem 0.8rem; border-radius: 0.45rem; background: rgba(34,197,94,.14); border-left: 0.35rem solid #22c55e; margin-bottom: 0.45rem; }
 .job .jp { font-size: 1.45rem; font-weight: 700; }
 .job .jt { font-size: 1.05rem; color: var(--muted); margin-top: 0.1rem; }
+.sun-wrap.no-order .scol { flex: 1; }
+.sun-wrap.no-order.no-mid .side, .sun-wrap.no-order.no-side .scol { flex: 1; width: auto; }
+.sun-wrap.no-mid.no-side .spanel.order { flex: 1; }
+.scol > .spanel.lock:only-child { flex: 1; }
 .spanel.lock { flex: none; padding-bottom: 0.9rem; border-color: #fbbf24; background: rgba(251,191,36,.08); }
 .spanel.lock h3 i { color: #fbbf24; }
 .lname { font-family: Montserrat, Inter, sans-serif; font-size: 2.4rem; font-weight: 800; line-height: 1.15; }

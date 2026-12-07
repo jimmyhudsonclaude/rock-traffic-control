@@ -100,7 +100,7 @@ select { width: auto; }
 <main id="main">
   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
     <span class="pv-label" style="margin:0">Preview</span>
-    <div class="seg" id="pv-mode"><button data-v="">Right now</button><button data-v="calendar">Calendar</button><button data-v="slides">Slideshow</button></div>
+    <div class="seg" id="pv-mode"><button data-v="">Right now</button><button data-v="calendar">Calendar</button><button data-v="slides">Slideshow</button><button data-v="sunday">Sundays</button></div>
   </div>
   <section class="previews">
     <div><div class="pv-label">TV 1 &middot; this week and next</div><div class="pv"><iframe id="pv1" title="TV 1 preview"></iframe></div></div>
@@ -109,8 +109,31 @@ select { width: auto; }
 
   <section class="card">
     <h2><i class="ti ti-brush"></i>TV theme</h2>
-    <p class="hint">The look of both TVs. Your events and settings stay the same in every theme. After you save, both TVs switch within 5 minutes on their own (or press "Refresh TVs now" below). On Sundays the TVs use the Original look. To see a theme on a Sunday, pick Calendar in the preview above.</p>
+    <p class="hint">The look of both TVs. Your events and settings stay the same in every theme. After you save, both TVs switch within 5 minutes on their own (or press "Refresh TVs now" below). On Sundays the TVs use the Original look (see Sundays below). To see a theme on a Sunday, pick Calendar in the preview above.</p>
     <div class="themes" id="tv-theme"></div>
+  </section>
+
+  <section class="card">
+    <h2><i class="ti ti-building-church"></i>Sundays</h2>
+    <p class="hint">Sunday mornings, TV 1 shows the Sunday screen and TV 2 shows the weeks ahead, always in the Original look. Pick Sundays in the preview above to see your changes.</p>
+    <div class="grid2" style="gap:8px 28px">
+      <div>
+        <div class="field"><label>This Sunday</label>
+          <div class="seg" id="sun-look"><button data-v="sunday">Sunday look</button><button data-v="weekday">Weekday look</button></div>
+          <p class="hint" style="margin:6px 0 0" id="sun-look-hint"></p></div>
+        <div class="field"><label>Sunday morning hours</label>
+          <div class="addrow" style="align-items:center;max-width:360px"><select id="sun-start"></select><span>to</span><select id="sun-end"></select></div>
+          <p class="hint" style="margin:6px 0 0">The slideshow runs the rest of Sunday.</p></div>
+        <div class="field" style="margin:0"><label for="sun-title">Heading on TV 1</label><input type="text" id="sun-title"></div>
+      </div>
+      <div>
+        <div class="field"><label>Boxes on TV 1</label>
+          <div class="seg multi" id="sun-panels" style="flex-wrap:wrap"></div>
+          <p class="hint" style="margin:6px 0 0">Tap to turn a box on or off. The others stretch to fill the space.</p></div>
+        <div class="field" style="margin:0"><label>TV 2 shows</label>
+          <div class="seg" id="sun-weeks"><button data-v="2">2 weeks</button><button data-v="3">3 weeks</button></div></div>
+      </div>
+    </div>
   </section>
 
   <div class="grid2">
@@ -176,9 +199,7 @@ select { width: auto; }
         <div class="field"><label>Calendar hours</label>
           <div class="addrow" style="align-items:center;max-width:360px"><select id="cal-start"></select><span>to</span><select id="cal-end"></select></div>
           <p class="hint" style="margin:6px 0 0">The slideshow runs the rest of the time.</p></div>
-        <div class="field"><label>Sunday morning hours</label>
-          <div class="addrow" style="align-items:center;max-width:360px"><select id="sun-start"></select><span>to</span><select id="sun-end"></select></div>
-          <p class="hint" style="margin:6px 0 0">Sundays use these hours instead. TV 1 shows What’s Happening Today (order of service, your jobs, who’s on lock, today’s calendar). TV 2 shows this week and the next two.</p></div>
+        <p class="hint" style="margin:0">Sunday hours are in the Sundays section.</p>
       </div>
       <div>
         <div class="field"><label>Each photo shows for</label>

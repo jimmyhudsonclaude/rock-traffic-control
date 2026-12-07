@@ -10,6 +10,7 @@ The two office TVs that show The Rock's calendar. This replaces Mango Display ($
 - **TV check-ins:** each Fire Stick checks in every 5 minutes (only when opened by the app, so opening a TV link on a computer doesn't count). If a TV goes quiet for an hour, the script emails Jimmy (7 AM to 9 PM), and again when it's back. The settings page shows when each TV last checked in. The hourly timer is created by running `setup()` in the script editor.
 - **Calendar feed alert:** if the Planning Center feed fails for 2 hours (for example, the subscription link was reset), the script emails Jimmy, and again when it's working. The TVs keep showing the last good copy meanwhile.
 - **Sunday mornings (6 AM to 1 PM, set on the settings page):** TV 1 becomes "What's Happening Today": the order of service and service times from Planning Center Services (Sunday Services), Jimmy's jobs today (every position he's scheduled for, any service type), who's on Lock Up, today's calendar events, and a live radar map of the area (RainViewer radar on an Esri dark map, both free with no key) with the current temperature. Repeated jobs on one team (Announcement Team at 8, 9:30, 11) show as one line, the notes on the plan's "Questions or Comments?" item show under Jimmy's Jobs, and the order of service stops at the Worship (Altar) section (lock up, meetings, and the Up Next Sheet show elsewhere or are Thursday-only). TV 2 shows this week and the next two (for example Dec 6 to 26). The slideshow runs outside those hours. TV 1 only switches once the Planning Center key is saved in the script (see below); until then it shows the normal calendar.
+- **Sundays section on the settings page:** change the Sunday hours, the heading on TV 1, which boxes TV 1 shows (the rest stretch to fill), and 2 or 3 weeks on TV 2. Sundays always use the Original look. "This Sunday: Weekday look" shows the regular weekday screens (in the chosen theme) for that one Sunday, then switches back on its own. Press **Sundays** in the preview to see the Sunday screens any day (sample data on days other than Sunday).
 - **Settings page:** hide routine events, set colors, text size, banner, core values, and which calendars to show. Changes preview live, and the TVs pick them up within 5 minutes.
 
 ## How it works (plain English)
@@ -40,7 +41,7 @@ cd ~/Claude/rock-traffic-control && python3 -m http.server 8790
 Then open http://localhost:8790/settings.html
 
 ## TV themes
-Pick the look on the settings page under **TV theme**, then Save. Both TVs switch within 5 minutes without reloading. Pixel Shire uses the Original look on Sundays. Full steps, testing, and how to add a theme: **THEME-GUIDE.md**.
+Pick the look on the settings page under **TV theme**, then Save. Both TVs switch within 5 minutes without reloading. Every theme uses the Original look on Sundays (see the Sundays section). Full steps, testing, and how to add a theme: **THEME-GUIDE.md**.
 
 To see both TVs stacked with fake events: http://localhost:8790/tv-pair.html (preview server running).
 

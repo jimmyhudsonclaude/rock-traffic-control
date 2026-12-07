@@ -40,6 +40,10 @@ const RTC = (() => {
     calEnd: '15:00',
     sundayStart: '06:00', // Sunday morning screens (TV 1: What's Happening Today, TV 2: 3 weeks from today)
     sundayEnd: '13:00',
+    sundayTitle: 'What’s Happening Today', // heading on TV 1's Sunday screen
+    sundayPanels: ['order', 'jobs', 'questions', 'lock', 'calendar', 'radar'], // which boxes show on TV 1's Sunday screen
+    sundayTv2Weeks: 3, // weeks TV 2 shows on Sundays
+    sundayWeekday: '', // date (YYYY-MM-DD) of a Sunday that should use the weekday look instead; '' = off
     slideSeconds: 10,
     slideClock: true,
     slideCaption: 'The Rock of Northeast Arkansas'
@@ -292,5 +296,5 @@ const RTC = (() => {
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  return { MOCK, COLORS, DEFAULTS, clone, withDefaults, key, get, post, ymd, parseYmd, addDays, dayStart, weekStart, daysBetween, normalize, buildWeeks, fmtTime, esc };
+  return { MOCK, COLORS, DEFAULTS, sampleSunday: mockSunday, clone, withDefaults, key, get, post, ymd, parseYmd, addDays, dayStart, weekStart, daysBetween, normalize, buildWeeks, fmtTime, esc };
 })();
