@@ -23,7 +23,7 @@ const RTC = (() => {
       { word: 'Recovery', color: 'green' }
     ],
     defaultColor: 'blue',
-    theme: 'original', // TV theme (see themes.js)
+    theme: 'pixel-shire', // TV theme (see themes.js). Used until a theme is saved on the settings page.
     textSize: 100,
     scrollSpeed: 'normal', // slow, normal, fast
     tv2Weeks: 4,
