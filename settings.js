@@ -68,7 +68,7 @@
 
   // ---------- drawing each section ----------
   function renderAll() {
-    renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderSlides(); renderFlags(); renderStatus(); renderLinks();
+    renderTheme(); renderHidden(); renderRules(); renderDisplay(); renderBanner(); renderValues(); renderFeeds(); renderSlides(); renderFlags(); renderStatus(); renderLinks();
   }
 
   function seg(id, value, onPick) {
@@ -77,6 +77,12 @@
       b.classList.toggle('on', String(b.dataset.v) === String(value));
       b.onclick = () => { onPick(b.dataset.v); seg(id, b.dataset.v, onPick); changed(); };
     });
+  }
+
+  function renderTheme() {
+    $('tv-theme').innerHTML = RTC_THEMES.list.map((t) =>
+      `<button data-v="${t.id}"><b>${RTC.esc(t.name)}</b><span>${RTC.esc(t.about || '')}</span></button>`).join('');
+    seg('tv-theme', RTC_THEMES.find(s.theme).id, (v) => { s.theme = v; });
   }
 
   function renderHidden() {

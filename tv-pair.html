@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rock Traffic Control: both TVs</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px system-ui, sans-serif; overflow: hidden; }
+  .bar { height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .bar select, .bar label { font: inherit; }
+  .wall { position: relative; margin: 0 auto; }
+  .wall iframe { position: absolute; left: 0; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<!-- Test page: shows TV 1 stacked on TV 2 like the office wall, so the landscape seam can be checked.
+     Uses fake events unless you add your TV key: tv-pair.html#key=... -->
+<div class="bar">
+  <b>Both TVs</b>
+  <label>Theme <select id="theme"></select></label>
+  <label>Screen size <select id="res"><option value="1920">1080p</option><option value="3840">4K</option></select></label>
+  <label><input type="checkbox" id="mock" checked> Fake events</label>
+  <label><input type="checkbox" id="weekday" checked> Pretend it's a weekday</label>
+</div>
+<div class="wall" id="wall"><iframe id="t1" title="TV 1"></iframe><iframe id="t2" title="TV 2"></iframe></div>
+<script src="themes.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  $('theme').innerHTML = RTC_THEMES.list.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+  $('theme').value = q.get('theme') || 'pixel-shire';
+  if (q.get('res')) $('res').value = q.get('res');
+  function load() {
+    const w = +$('res').value, h = w * 9 / 16;
+    const extra = `&preview=1&mode=calendar&theme=${$('theme').value}` + ($('mock').checked ? '&mock' : '') + ($('weekday').checked ? '&weekday' : '');
+    [1, 2].forEach((n) => {
+      const f = $('t' + n);
+      f.style.width = w + 'px'; f.style.height = h + 'px';
+      f.src = `tv.html?screen=${n}${extra}${location.hash}`;
+    });
+    fit();
+  }
+  function fit() {
+    const w = +$('res').value, h = w * 9 / 16;
+    const scale = Math.min((innerHeight - 44) / (h * 2), innerWidth / w);
+    $('wall').style.width = w * scale + 'px';
+    $('wall').style.height = h * 2 * scale + 'px';
+    $('t1').style.top = '0px';
+    $('t2').style.top = h * scale + 'px';
+    [1, 2].forEach((n) => { $('t' + n).style.transform = `scale(${scale})`; });
+  }
+  ['theme', 'res', 'mock', 'weekday'].forEach((id) => $(id).addEventListener('change', load));
+  addEventListener('resize', fit);
+  load();
+</script>
+</body>
+</html>

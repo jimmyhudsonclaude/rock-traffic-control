@@ -18,6 +18,10 @@
   let todayEvents = [];
   let sunday = null; // today's plan from Planning Center (Sundays only)
   const FORCE_SUNDAY = params.has('sunday'); // ?sunday = test the Sunday screens on any day
+  const FORCE_WEEKDAY = params.has('weekday'); // ?weekday = test the weekday screens on a Sunday
+  const FORCE_THEME = params.get('theme'); // ?theme=pixel-shire = try a theme without saving it
+  const TZ = 'America/Chicago';
+  document.body.classList.add('screen-' + SCREEN, 'theme-original');
 
   // Slideshow state
   let forceMode = params.get('mode'); // ?mode=slides or ?mode=calendar for testing
@@ -66,7 +70,8 @@
   async function checkForNewCode() {
     if (PREVIEW || RTC.MOCK) return;
     try {
-      const files = ['tv.html', 'tv.js', 'tv.css', 'common.js', 'config.js'];
+      const files = ['tv.html', 'tv.js', 'tv.css', 'common.js', 'config.js', 'themes.js'];
+      RTC_THEMES.list.forEach((t) => { if (t.css) files.push(t.css); if (t.js) files.push(t.js); });
       const texts = await Promise.all(files.map((f) => fetch(f + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.text(); })));
       let h = 0;
       for (const t of texts) for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
@@ -150,10 +155,10 @@
   function tick() {
     const now = new Date();
     const t = $('time'), d = $('date');
-    if (t) t.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    if (t) t.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
+    if (d) d.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ });
     const st = $('sltime');
-    if (st) st.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    if (st) st.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ });
     updateUpNext();
     const today = RTC.ymd(now);
     if (today !== renderedDay) render();
@@ -161,10 +166,55 @@
     if (!PREVIEW && now.getHours() === 3 && lastReloadDay !== today) { lastReloadDay = today; location.reload(); }
   }
 
-  const isSunday = () => FORCE_SUNDAY || new Date().getDay() === 0;
+  const isSunday = () => !FORCE_WEEKDAY && (FORCE_SUNDAY || new Date().getDay() === 0);
+
+  // ---------- themes ----------
+  // The saved theme (or ?theme= for testing). Themes marked sundays:false use Original on Sundays.
+  let themeNow = 'original';
+  const themeReady = { original: true };
+  const themeLoading = {};
+  function wantedTheme() {
+    const t = RTC_THEMES.find(FORCE_THEME || settings.theme);
+    return t.sundays === false && isSunday() ? RTC_THEMES.list[0] : t;
+  }
+  const themeDef = () => RTC_THEMES.find(themeNow);
+  const themeHook = () => RTC_THEMES.hooks[themeNow] || {};
+  // Switch to the wanted theme. A theme's files load first (the old look stays up meanwhile).
+  function syncTheme() {
+    const t = wantedTheme();
+    if (t.id === themeNow) return;
+    if (!themeReady[t.id]) {
+      if (!themeLoading[t.id]) {
+        const v = '?v=' + Date.now();
+        themeLoading[t.id] = Promise.all([t.css && loadCss(t.css + v), t.js && loadScript(t.js + v)])
+          .then(() => { themeReady[t.id] = true; render(); })
+          .catch(() => { delete themeLoading[t.id]; }); // try again next render
+      }
+      return;
+    }
+    if (themeHook().stop) themeHook().stop();
+    document.body.classList.remove('theme-' + themeNow);
+    themeNow = t.id;
+    document.body.classList.add('theme-' + themeNow);
+  }
+  function themeAfterRender() {
+    const h = themeHook();
+    if (h.afterRender) h.afterRender({ app: $('app'), screen: SCREEN, settings, preview: PREVIEW });
+  }
+  // Title text, with the last word in <b> so a theme can color it.
+  function titleHtml() {
+    const words = RTC.esc(settings.bannerTitle || 'Rock Traffic Control').split(' ');
+    const last = words.pop();
+    return (words.length ? words.join(' ') + ' ' : '') + `<b>${last}</b>`;
+  }
+  function brandHtml() {
+    return bannerUrl && themeDef().banner !== false ? `<img src="${bannerUrl}" alt="">`
+      : `<div class="title"><i class="ti ti-plane"></i><span>${titleHtml()}</span></div>`;
+  }
 
   function render() {
     document.documentElement.style.fontSize = (Number(settings.textSize) || 100) / 100 + 'vw';
+    syncTheme();
     const today = RTC.dayStart(new Date());
     renderedDay = RTC.ymd(today);
     const events = RTC.normalize(raw, settings);
@@ -181,9 +231,7 @@
 
     let h = '';
     if (SCREEN === 1) {
-      const brand = bannerUrl ? `<img src="${bannerUrl}" alt="">`
-        : `<div class="title"><i class="ti ti-plane"></i><span>${RTC.esc(settings.bannerTitle || 'Rock Traffic Control')}</span></div>`;
-      h += `<header class="hdr"><div class="brand">${brand}</div><div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div><div class="wx" id="wx">${weatherHtml()}</div></header>`;
+      h += `<header class="hdr"><div class="brand">${brandHtml()}</div><div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div><div class="wx" id="wx">${weatherHtml()}</div></header>`;
     } else {
       const f = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       h += `<header class="hdr slim"><div class="range-title">Coming up<span>${f(start)} to ${f(end)}</span></div><div class="clock"><div class="time" id="time"></div></div></header>`;
@@ -210,14 +258,12 @@
     $('app').innerHTML = h;
     updateUpNext();
     tick();
-    requestAnimationFrame(setupScroll);
+    requestAnimationFrame(() => { setupScroll(); themeAfterRender(); });
   }
 
   // ---------- Sunday morning: What's Happening Today (TV 1) ----------
   function header() {
-    const brand = bannerUrl ? `<img src="${bannerUrl}" alt="">`
-      : `<div class="title"><i class="ti ti-plane"></i><span>${RTC.esc(settings.bannerTitle || 'Rock Traffic Control')}</span></div>`;
-    return `<header class="hdr"><div class="brand">${brand}</div><div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div><div class="wx" id="wx">${weatherHtml()}</div></header>`;
+    return `<header class="hdr"><div class="brand">${brandHtml()}</div><div class="clock"><div class="time" id="time"></div><div class="date" id="date"></div></div><div class="wx" id="wx">${weatherHtml()}</div></header>`;
   }
 
   function mins(sec) {
@@ -289,7 +335,7 @@
     placeRadar();
     updateUpNext();
     tick();
-    requestAnimationFrame(setupScroll);
+    requestAnimationFrame(() => { setupScroll(); themeAfterRender(); });
   }
 
   // ---------- live radar (RainViewer, free) on Esri's dark gray map (no key needed), under the Sunday calendar ----------
@@ -300,7 +346,7 @@
     return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   }
   function loadCss(href) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
+    return new Promise((res, rej) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = res; l.onerror = rej; document.head.appendChild(l); });
   }
 
   async function placeRadar() {

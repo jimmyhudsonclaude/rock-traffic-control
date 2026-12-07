@@ -26,6 +26,8 @@ The two office TVs that show The Rock's calendar. This replaces Mango Display ($
 | `common.js` | Shared code, default settings, and the fake preview events |
 | `config.js` | The Google script's web address. Blank = preview mode with fake events |
 | `apps-script/` | The Google side. Lives at script.google.com, copied here as a backup |
+| `themes.js`, `themes/` | TV themes (Original and Pixel Shire). See THEME-GUIDE.md |
+| `tv-pair.html` | Test page: both TVs stacked like the office wall |
 
 ## Preview on the Mac
 With `config.js` blank, everything runs on fake events. Ask Sam to "open the Rock Traffic Control preview," or run:
@@ -35,6 +37,11 @@ cd ~/Claude/rock-traffic-control && python3 -m http.server 8790
 ```
 
 Then open http://localhost:8790/settings.html
+
+## TV themes
+Pick the look on the settings page under **TV theme**, then Save. Both TVs switch within 5 minutes without reloading. Pixel Shire uses the Original look on Sundays. Full steps, testing, and how to add a theme: **THEME-GUIDE.md**.
+
+To see both TVs stacked with fake events: http://localhost:8790/tv-pair.html (preview server running).
 
 ## Your two private links
 - **Settings:** `settings.html#key=` plus the settings key. Bookmark this on your Mac and phone.
