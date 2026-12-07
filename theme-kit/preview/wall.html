@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Both TVs (the office wall)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; font: 14px system-ui, sans-serif; color: #ccc; }
+  .bar { height: 34px; display: flex; gap: 14px; align-items: center; padding: 0 12px; }
+  .bar a { color: #9cd3ff; }
+  .wall { position: relative; margin: 0 auto; }
+  iframe { position: absolute; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<!-- TV 1 stacked on top of TV 2, exactly like the two TVs in the office. Check that artwork lines up at the seam. -->
+<div class="bar"><b>Office wall</b> <a href="?">Your theme</a> <a href="?example">Pixel Shire example</a> <a href="?blank">Original</a> <span>Another theme folder: add ?theme=folder-name to the address</span></div>
+<div class="wall" id="wall"><iframe id="a" title="TV 1"></iframe><iframe id="b" title="TV 2"></iframe></div>
+<script>
+  var a = document.getElementById('a'), b = document.getElementById('b');
+  a.src = 'tv1.html' + location.search; b.src = 'tv2.html' + location.search;
+  function fit() {
+    var s = Math.min((innerHeight - 36) / 2160, innerWidth / 1920);
+    var w = document.getElementById('wall');
+    w.style.width = 1920 * s + 'px'; w.style.height = 2160 * s + 'px';
+    a.style.transform = b.style.transform = 'scale(' + s + ')';
+    a.style.top = '0px'; b.style.top = 1080 * s + 'px';
+  }
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>

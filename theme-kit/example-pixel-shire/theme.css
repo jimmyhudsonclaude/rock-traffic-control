@@ -1,0 +1,167 @@
+/* Pixel Shire theme. Layered on top of tv.css; only applies when body has .theme-pixel-shire.
+   One landscape spans both TVs: TV 1 shows the top half, TV 2 the bottom half.
+   The two TVs together are 16:18, so the square picture is sized to 200% of one screen's
+   height and centered, which trims a thin strip from each side and lines up at the seam. */
+
+body.theme-pixel-shire {
+  --text: #fff8eb;
+  --muted: #edf0e9;
+  --gold: #f0d9a6;
+  --cell: rgba(28, 37, 38, .43);
+  --edge: rgba(231, 237, 227, .43);
+  --chip: rgba(57, 68, 71, .93);
+  --ink-shadow: 0 1px 3px #162024, 0 0 4px #162024;
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: #80b5d2;
+  background-image:
+    linear-gradient(90deg, rgba(19, 30, 35, .22), rgba(19, 30, 35, .03) 59%, rgba(19, 30, 35, .22)),
+    url("landscape.jpg");
+  background-repeat: no-repeat, no-repeat;
+  background-size: 100% 100%, auto 200vh;
+  background-position: center, center top;
+  image-rendering: pixelated;
+}
+body.theme-pixel-shire.screen-2 { background-position: center, center bottom; }
+body.theme-pixel-shire #app { padding: 1rem; gap: .6rem; position: relative; image-rendering: auto; }
+body.theme-pixel-shire :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Header bar */
+body.theme-pixel-shire .hdr {
+  grid-template-columns: auto auto 1fr; gap: 2.4rem; min-height: 6.3rem;
+  padding: .7rem 1.1rem;
+  background: linear-gradient(90deg, rgba(37, 51, 53, .87), rgba(44, 57, 59, .59) 65%, rgba(37, 51, 53, .8));
+  border: 1px solid rgba(232, 227, 206, .5); border-left: .2rem solid #e6c68b; border-radius: .2rem;
+  text-shadow: 0 1px 5px rgba(7, 13, 32, .73);
+}
+body.theme-pixel-shire .brand { height: auto; }
+body.theme-pixel-shire .title { font-size: 3.3rem; font-weight: 800; letter-spacing: -.05em; }
+body.theme-pixel-shire .title i { display: none; }
+body.theme-pixel-shire .title span { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--text); }
+body.theme-pixel-shire .title b { color: var(--gold); font-weight: 800; }
+body.theme-pixel-shire .clock { text-align: left; }
+body.theme-pixel-shire .clock .time { font-size: 3.75rem; font-weight: 800; }
+body.theme-pixel-shire .clock .date { color: var(--muted); font-size: 1.15rem; margin-top: .3rem; }
+body.theme-pixel-shire .wx { gap: 1.2rem; }
+body.theme-pixel-shire .wx .n { color: var(--muted); font-size: 1rem; }
+body.theme-pixel-shire .wx .now .n { color: var(--gold); }
+body.theme-pixel-shire .wx i { font-size: 2.1rem; color: #ffd76a; filter: drop-shadow(0 1px 2px #162024); }
+body.theme-pixel-shire .wx i.cool { color: #eef5f7; }
+body.theme-pixel-shire .wx .t span { color: var(--muted); }
+
+body.theme-pixel-shire .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding: .6rem 1.1rem; }
+body.theme-pixel-shire .range-title { font-size: 2.66rem; font-weight: 800; letter-spacing: -.035em; }
+body.theme-pixel-shire .range-title span { color: var(--muted); font-weight: 600; font-size: 1.5rem; letter-spacing: 0; }
+body.theme-pixel-shire .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing strip */
+body.theme-pixel-shire .strip .lbl { color: var(--text); text-shadow: var(--ink-shadow); }
+body.theme-pixel-shire .chip { background: rgba(37, 51, 53, .85); border-color: var(--c55); }
+body.theme-pixel-shire .chip small { color: var(--muted); }
+
+/* Calendar cells */
+body.theme-pixel-shire .week { column-gap: .43rem; }
+body.theme-pixel-shire .weeks { gap: .45rem; }
+body.theme-pixel-shire .cell {
+  position: relative; background: var(--cell); border: 1px solid var(--edge); border-radius: .55rem;
+  box-shadow: inset 0 2px rgba(255, 246, 222, .1), inset -2px 0 rgba(25, 37, 43, .21);
+}
+body.theme-pixel-shire .cell.today {
+  background: rgba(59, 67, 67, .78); border-color: #edc58f; box-shadow: inset 0 0 0 1px rgba(237, 197, 143, .55);
+}
+body.theme-pixel-shire .dh { text-shadow: var(--ink-shadow); }
+body.theme-pixel-shire .dh .dow { color: var(--muted); }
+body.theme-pixel-shire .dh .num { font-weight: 800; }
+body.theme-pixel-shire .dh .badge { background: #efcd93; color: #2d2c26; }
+body.theme-pixel-shire .tv2 .dh .mon { color: var(--gold); }
+body.theme-pixel-shire .past { opacity: .7; }
+body.theme-pixel-shire .dow-row div { color: var(--text); text-shadow: var(--ink-shadow); }
+
+/* Events */
+body.theme-pixel-shire .ev {
+  background: var(--chip); border-left: .2rem solid var(--c); border-radius: .2rem; color: var(--text);
+}
+body.theme-pixel-shire .ev .t { color: #f2dab0; }
+body.theme-pixel-shire .ev.allday { background: linear-gradient(var(--c45), var(--c45)), var(--chip); }
+body.theme-pixel-shire .bar { border-radius: .2rem; }
+body.theme-pixel-shire .ev.flag, body.theme-pixel-shire .sitem.flag, body.theme-pixel-shire .bar.flag {
+  box-shadow: inset 0 0 0 .12rem #e2c284;
+}
+body.theme-pixel-shire .ev.flag { background: rgba(81, 68, 43, .93); }
+body.theme-pixel-shire .ev .n i, body.theme-pixel-shire .sitem .sn i { color: var(--gold); }
+
+/* Today / Tomorrow */
+body.theme-pixel-shire .sday { background: rgba(40, 51, 54, .8); border: 1px solid var(--edge); border-radius: .35rem; }
+body.theme-pixel-shire .sday.today { background: rgba(60, 66, 65, .84); border-color: #edc58f; box-shadow: none; }
+body.theme-pixel-shire .sh h3 { font-size: 2.25rem; font-weight: 800; letter-spacing: -.02em; }
+body.theme-pixel-shire .sday.today .sh h3 { color: var(--gold); }
+body.theme-pixel-shire .sh span { color: var(--muted); }
+body.theme-pixel-shire .sitem { background: var(--chip); border-left-width: .25rem; border-radius: .25rem; }
+body.theme-pixel-shire .sitem .st, body.theme-pixel-shire .sitem .sub { color: #f2dab0; }
+body.theme-pixel-shire .empty { color: var(--muted); }
+body.theme-pixel-shire .upnext { background: rgba(240, 217, 166, .13); border-color: rgba(240, 217, 166, .5); }
+body.theme-pixel-shire .upnext .lbl { color: var(--gold); }
+body.theme-pixel-shire .upnext .wh { color: var(--muted); }
+body.theme-pixel-shire .upnext.soon { background: rgba(251, 191, 36, .2); border-color: #fbbf24; }
+body.theme-pixel-shire .upnext.soon .lbl, body.theme-pixel-shire .upnext.soon .wh { color: #fcd34d; }
+
+/* Core values footer */
+body.theme-pixel-shire .values {
+  padding: .45rem 2rem; background: rgba(37, 51, 53, .82); border-top: 1px solid rgba(230, 191, 135, .46);
+  border-radius: .2rem; text-shadow: 0 1px 5px rgba(7, 13, 32, .73);
+}
+body.theme-pixel-shire .values .lbl { color: var(--text); font-weight: 800; }
+body.theme-pixel-shire .values .txt { color: var(--gold); font-weight: 800; }
+
+body.theme-pixel-shire #status { background: rgba(37, 51, 53, .85); color: var(--muted); }
+
+/* Little pixel ornaments on some empty days */
+body.theme-pixel-shire .cell-art {
+  position: absolute; right: .65rem; bottom: .45rem; width: 2.95rem; height: auto;
+  image-rendering: pixelated; opacity: .87; filter: drop-shadow(1px 1px 0 #132119); pointer-events: none;
+}
+
+/* Samwise */
+.ps-sam {
+  position: fixed; top: 0; left: 0; z-index: 40; width: 3.3rem; height: 3.3rem; pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(23, 25, 12, .67)); will-change: transform;
+}
+.ps-sam[hidden] { display: none; }
+.ps-sam img { display: block; width: 100%; height: 100%; image-rendering: pixelated; transform-origin: 50% 95%; }
+.ps-sam.left img { transform: scaleX(-1); }
+.ps-sam.run img { animation: ps-gait .28s steps(1, end) infinite; }
+.ps-sam.left.run img { animation-name: ps-gait-left; }
+body.slides-on .ps-sam { display: none; }
+@keyframes ps-gait { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-12%) rotate(5deg); } }
+@keyframes ps-gait-left { 0%, 100% { transform: scaleX(-1) translateY(0) rotate(-4deg); } 50% { transform: scaleX(-1) translateY(-12%) rotate(5deg); } }
+
+/* Where Samwise stops: the day glows and the event pops */
+body.theme-pixel-shire .cell.spark, body.theme-pixel-shire .sday.spark { animation: ps-tile-light 2s ease-out both; }
+body.theme-pixel-shire :is(.ev, .bar, .sitem).spark { position: relative; overflow: hidden; z-index: 3; animation: ps-event-pop 1.8s ease-out both; }
+body.theme-pixel-shire :is(.ev, .bar, .sitem).spark::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background:
+    linear-gradient(#fff2a9, #fff2a9) 20% 28% / 3px 3px no-repeat,
+    linear-gradient(#fff1c2, #fff1c2) 60% 72% / 2px 2px no-repeat,
+    linear-gradient(#fff5d7, #fff5d7) 86% 38% / 4px 4px no-repeat,
+    linear-gradient(110deg, transparent 32%, rgba(255, 234, 192, .5) 47%, transparent 66%);
+  animation: ps-glint 1.25s steps(12, end) .1s both;
+}
+@keyframes ps-tile-light {
+  0%, 100% { box-shadow: inset 0 0 0 1px transparent; }
+  19% { box-shadow: inset 0 0 0 1px #ffe5a1, 0 0 16px rgba(247, 195, 101, .52); }
+  54% { box-shadow: inset 0 0 0 1px rgba(245, 204, 128, .7), 0 0 7px rgba(255, 197, 122, .26); }
+}
+@keyframes ps-event-pop {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.065); box-shadow: 0 0 11px rgba(247, 205, 125, .65); }
+  39%, 72% { transform: scale(1); box-shadow: 0 0 6px rgba(255, 224, 154, .47); }
+}
+@keyframes ps-glint { 0% { opacity: 0; transform: translateX(-100%); } 38% { opacity: .85; } 100% { opacity: 0; transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-sam img, body.theme-pixel-shire .spark, body.theme-pixel-shire .spark::after { animation: none !important; }
+  body.theme-pixel-shire .spark { outline: .15rem solid #f0d9a6; outline-offset: -1px; }
+}

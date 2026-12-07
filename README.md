@@ -28,6 +28,7 @@ The two office TVs that show The Rock's calendar. This replaces Mango Display ($
 | `apps-script/` | The Google side. Lives at script.google.com, copied here as a backup |
 | `themes.js`, `themes/` | TV themes (Original and Pixel Shire). See THEME-GUIDE.md |
 | `tv-pair.html` | Test page: both TVs stacked like the office wall |
+| `theme-kit/` | Starter kit for designing new themes in ChatGPT (zip it with `python3 tools/build-theme-kit.py`, preview server running) |
 
 ## Preview on the Mac
 With `config.js` blank, everything runs on fake events. Ask Sam to "open the Rock Traffic Control preview," or run:

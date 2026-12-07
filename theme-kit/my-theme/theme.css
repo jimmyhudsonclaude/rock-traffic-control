@@ -1,0 +1,102 @@
+/* ============================================================
+   MY THEME  (fill this in)
+   ------------------------------------------------------------
+   Rules:
+   - Every rule starts with  body.theme-my-theme  (keep that exact name; it gets renamed on install).
+   - Size things in rem. On the TVs, 1rem = 1% of the screen width (19.2px at 1080p, 38.4px at 4K),
+     so the same file fits 1080p and 4K.
+   - Artwork lives in this folder and is referenced like url("landscape.jpg").
+   - TV 1 has  body.screen-1  and TV 2 has  body.screen-2  (use these to split one picture across both TVs).
+   - Each event carries its Planning Center color as CSS variables:
+       --c (solid), --c18 / --c22 / --c45 / --c55 (the same color at 18/22/45/55% opacity).
+     Keep the color visible somewhere (a stripe, dot, or tint) so color rules still mean something.
+   - Don't change the HTML or tv.css. Everything here layers on top of tv.css.
+   Delete any section you don't need. Selectors are listed in the order they appear on screen.
+   ============================================================ */
+
+/* ---------- Whole screen: colors, font, background art ---------- */
+body.theme-my-theme {
+  /* --text: #fff; --muted: #ccc; --accent: #38bdf8;   (tv.css uses these variables) */
+}
+body.theme-my-theme.screen-1 { /* TV 1 only (top TV) */ }
+body.theme-my-theme.screen-2 { /* TV 2 only (bottom TV) */ }
+body.theme-my-theme #app { /* the padded area that holds everything */ }
+
+/* ---------- TV 1 header: title, clock, weather ---------- */
+body.theme-my-theme .hdr { /* the header bar */ }
+body.theme-my-theme .title { /* "Rock Traffic Control" text title */ }
+body.theme-my-theme .title i { /* the airplane icon */ }
+body.theme-my-theme .title span { /* title words */ }
+body.theme-my-theme .title b { /* last word of the title ("Control") */ }
+body.theme-my-theme .brand img { /* uploaded banner image, if the theme allows it */ }
+body.theme-my-theme .clock .time { /* big clock */ }
+body.theme-my-theme .clock .date { /* date under the clock */ }
+body.theme-my-theme .wx { /* weather row */ }
+body.theme-my-theme .wx .d { /* one day of weather */ }
+body.theme-my-theme .wx .n { /* day name and "56° now" */ }
+body.theme-my-theme .wx i { /* weather icon (sunny) */ }
+body.theme-my-theme .wx i.cool { /* weather icon (cloud, rain, snow) */ }
+body.theme-my-theme .wx .t { /* high temp */ }
+body.theme-my-theme .wx .t span { /* low temp */ }
+body.theme-my-theme .wx .now .n { /* "Today" label */ }
+
+/* ---------- TV 2 header: "Coming up Dec 20 to Jan 16" and small clock ---------- */
+body.theme-my-theme .hdr.slim { }
+body.theme-my-theme .range-title { /* "Coming up" */ }
+body.theme-my-theme .range-title span { /* the date range */ }
+body.theme-my-theme .hdr.slim .time { }
+
+/* ---------- Ongoing strip (events lasting 2+ weeks) ---------- */
+body.theme-my-theme .strip { }
+body.theme-my-theme .strip .lbl { /* "ONGOING" */ }
+body.theme-my-theme .chip { /* one ongoing event (has --c colors) */ }
+body.theme-my-theme .chip small { /* "through Jan 5" */ }
+
+/* ---------- Calendar grid ---------- */
+body.theme-my-theme .weeks { /* all weeks */ }
+body.theme-my-theme .week { /* one week row */ }
+body.theme-my-theme .dow-row div { /* TV 2 weekday labels: SUN MON ... */ }
+body.theme-my-theme .cell { /* a day's box (sits behind its events) */ }
+body.theme-my-theme .cell.today { /* today's box */ }
+body.theme-my-theme .dh { /* day label row */ }
+body.theme-my-theme .dh .dow { /* "MON" (TV 1) */ }
+body.theme-my-theme .dh .num { /* day number */ }
+body.theme-my-theme .dh .badge { /* "TODAY" tag */ }
+body.theme-my-theme .tv2 .dh .mon { /* "DEC" / "JAN" on TV 2 */ }
+body.theme-my-theme .past { /* days already gone this week */ }
+
+/* ---------- Events ---------- */
+body.theme-my-theme .ev { /* one event (has --c colors) */ }
+body.theme-my-theme .ev .t { /* event time */ }
+body.theme-my-theme .ev .n { /* event name */ }
+body.theme-my-theme .ev.allday { /* all-day event */ }
+body.theme-my-theme .ev.flag { /* heads-up flagged event (rentals, meetings, birthday parties) */ }
+body.theme-my-theme .ev .n i { /* the flag icon */ }
+body.theme-my-theme .faint { /* routine events shown faintly */ }
+body.theme-my-theme .bar { /* multi-day bar across several days, e.g. "Office Closed" (has --c colors) */ }
+body.theme-my-theme .bar.flag { }
+body.theme-my-theme .body.more { /* a packed day; its list slowly scrolls on the TV */ }
+
+/* ---------- TV 1 side panel: Today and Tomorrow ---------- */
+body.theme-my-theme .side { }
+body.theme-my-theme .sday { /* Tomorrow panel (and base for Today) */ }
+body.theme-my-theme .sday.today { /* Today panel */ }
+body.theme-my-theme .sh h3 { /* "Today" / "Tomorrow" */ }
+body.theme-my-theme .sday.today .sh h3 { }
+body.theme-my-theme .sh span { /* date next to the heading */ }
+body.theme-my-theme .sitem { /* one event in the panel (has --c colors) */ }
+body.theme-my-theme .sitem.flag { }
+body.theme-my-theme .sitem .st { /* time */ }
+body.theme-my-theme .sitem .sn { /* name */ }
+body.theme-my-theme .sitem .sub { /* "until 11:00 AM" */ }
+body.theme-my-theme .empty { /* "Nothing on the calendar" */ }
+body.theme-my-theme .upnext { /* "Up next: Staff Meeting in 25 minutes" */ }
+body.theme-my-theme .upnext .lbl { }
+body.theme-my-theme .upnext .nm { }
+body.theme-my-theme .upnext .wh { }
+body.theme-my-theme .upnext.soon { /* 15 minutes or less away */ }
+
+/* ---------- TV 2 footer: core values ---------- */
+body.theme-my-theme .values { }
+body.theme-my-theme .values .lbl { /* "Our Core Values:" */ }
+body.theme-my-theme .values .txt { /* "We Value Every Person" (rotates daily) */ }
