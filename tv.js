@@ -167,7 +167,8 @@
     if (!PREVIEW && now.getHours() === 3 && lastReloadDay !== today) { lastReloadDay = today; location.reload(); }
   }
 
-  const isSunday = () => !FORCE_WEEKDAY && (FORCE_SUNDAY || new Date().getDay() === 0);
+  // In the settings preview, "Calendar" always shows the weekday calendar (in the chosen theme), even on a Sunday.
+  const isSunday = () => !FORCE_WEEKDAY && !(PREVIEW && forceMode === 'calendar') && (FORCE_SUNDAY || new Date().getDay() === 0);
 
   // ---------- themes ----------
   // The saved theme (or ?theme= for testing). Themes marked sundays:false use Original on Sundays.
