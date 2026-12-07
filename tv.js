@@ -72,7 +72,8 @@
     try {
       const files = ['tv.html', 'tv.js', 'tv.css', 'common.js', 'config.js', 'themes.js'];
       RTC_THEMES.list.forEach((t) => { if (t.css) files.push(t.css); if (t.js) files.push(t.js); });
-      const texts = await Promise.all(files.map((f) => fetch(f + '?v=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw 0; return r.text(); })));
+      // cache: 'reload' gets a fresh copy AND refreshes the browser's saved copy, so the reload below uses the new files.
+      const texts = await Promise.all(files.map((f) => fetch(f, { cache: 'reload' }).then((r) => { if (!r.ok) throw 0; return r.text(); })));
       let h = 0;
       for (const t of texts) for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
       if (knownCode === null) knownCode = h;

@@ -1,0 +1,197 @@
+/* Forest Village overlays the stock Rock Traffic Control TV pages. */
+body.theme-forest-village {
+  --text: #fff8e2;
+  --muted: #edf0d6;
+  --accent: #f1d89e;
+  --panel: #193b34eb;
+  --panel-today: #365540ed;
+  --line: #ddebbc83;
+  --tile: #16342c99;
+  --event: #344e42ed;
+  --event-faint: #2c443bed;
+  --accent-ink: #30271a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #37644c;
+  background-image:
+    linear-gradient(90deg, #1024154c, transparent 60%, #1024154c),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-forest-village.screen-2 { background-position: center, center bottom; }
+body.theme-forest-village #app { gap: .6rem; image-rendering: auto; }
+body.theme-forest-village :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-forest-village .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-forest-village .brand { height: auto; }
+body.theme-forest-village .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-forest-village .title i { display: none; }
+body.theme-forest-village .title span { background: none; color: var(--text); }
+body.theme-forest-village .title b { color: var(--accent); }
+body.theme-forest-village .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-forest-village .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-forest-village .wx { gap: 1rem; }
+body.theme-forest-village .wx .n { font-size: .92rem; }
+body.theme-forest-village .wx i { color: var(--accent); }
+body.theme-forest-village .wx i.cool { color: var(--muted); }
+body.theme-forest-village .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-forest-village .range-title { font-size: 2.5rem; }
+body.theme-forest-village .range-title span { font-size: 1.35rem; }
+body.theme-forest-village .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-forest-village .strip .lbl,
+body.theme-forest-village .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-forest-village .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-forest-village .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-forest-village .cell.other-month { background: var(--panel); }
+body.theme-forest-village .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-forest-village .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-forest-village .dh .num { font-weight: 800; }
+body.theme-forest-village .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-forest-village .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-forest-village :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-forest-village .ev .n { font-weight: 650; }
+body.theme-forest-village .ev .t { color: var(--muted); }
+body.theme-forest-village .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-forest-village :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-forest-village .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-forest-village .bar.faint { opacity: .68; }
+body.theme-forest-village :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-forest-village .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-forest-village .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-forest-village .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-forest-village .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-forest-village .empty { color: var(--muted); }
+body.theme-forest-village .upnext { background: var(--event); border-color: var(--line); }
+body.theme-forest-village .upnext.soon { background: #544530de; border-color: #f6ca6c; }
+body.theme-forest-village .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-forest-village .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-forest-village .values .lbl { color: var(--text); }
+body.theme-forest-village .values .txt { color: var(--accent); }
+body.theme-forest-village #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-forest-village .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-forest-village :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-forest-village.slides-on .rtc-adventure-runner { display: none; }
+body.theme-forest-village .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-forest-village .rtc-adventure-runner.run img { animation: forest-village-step .29s steps(1, end) infinite; }
+body.theme-forest-village .rtc-adventure-runner.arrive img { animation: forest-village-hop .48s steps(5, end) both; }
+body.theme-forest-village .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-forest-village .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-forest-village :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-forest-village .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: forest-village-highlight 1.85s ease-out both;
+}
+body.theme-forest-village.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes forest-village-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes forest-village-hop { 35% { transform: translateY(-14%); } }
+@keyframes forest-village-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-forest-village .rtc-adventure-runner { display: none; }
+  body.theme-forest-village .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-forest-village .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  left: 67%;
+  top: 66%;
+  width: 3.45rem;
+  height: .55rem;
+  background: linear-gradient(90deg, #795333 0 19%, #f1cc86 19% 32%, #eff6fa 32% 62%, #bfcada 62%);
+  clip-path: polygon(0 17%,19% 17%,19% 0,32% 0,32% 22%,87% 22%,100% 50%,87% 78%,32% 78%,32% 100%,19% 100%,19% 83%,0 83%);
+  transform-origin: 7% 50%;
+  animation: forest-village-swipe .72s steps(9, end) both;
+}
+body.theme-forest-village .rtc-adventure-runner.arrive .rtc-adventure-costume::after {
+  content: "";
+  position: absolute;
+  left: 56%;
+  top: 42%;
+  width: 2.65rem;
+  height: 2.75rem;
+  border-radius: 0 80% 91% 0;
+  border-right: .24rem solid #fff0af;
+  border-bottom: .18rem solid #ecc775;
+  transform-origin: 0 66%;
+  animation: forest-village-arc .62s steps(8, end) both;
+}
+@keyframes forest-village-swipe {
+  0% { opacity: 0; transform: rotate(-83deg) scaleX(.62); }
+  24% { opacity: 1; transform: rotate(-67deg); }
+  63% { opacity: 1; transform: rotate(22deg); }
+  100% { opacity: 0; transform: rotate(61deg) scaleX(.85); }
+}
+@keyframes forest-village-arc {
+  0% { opacity: 0; transform: rotate(-76deg) scale(.59); }
+  32% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(54deg) scale(1.1); }
+}

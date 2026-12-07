@@ -1,0 +1,180 @@
+/* Orbital Hangar overlays the stock Rock Traffic Control TV pages. */
+body.theme-orbital-hangar {
+  --text: #f2f8ff;
+  --muted: #e1ebf5;
+  --accent: #8cdbff;
+  --panel: #1b232eea;
+  --panel-today: #263b50ed;
+  --line: #a9c2dc83;
+  --tile: #101a25a3;
+  --event: #233c51ec;
+  --event-faint: #273541ed;
+  --accent-ink: #152534;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #222a33;
+  background-image:
+    linear-gradient(90deg, #12192343, transparent 60%, #12192343),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-orbital-hangar.screen-2 { background-position: center, center bottom; }
+body.theme-orbital-hangar #app { gap: .6rem; image-rendering: auto; }
+body.theme-orbital-hangar :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-orbital-hangar .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-orbital-hangar .brand { height: auto; }
+body.theme-orbital-hangar .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-orbital-hangar .title i { display: none; }
+body.theme-orbital-hangar .title span { background: none; color: var(--text); }
+body.theme-orbital-hangar .title b { color: var(--accent); }
+body.theme-orbital-hangar .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-orbital-hangar .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-orbital-hangar .wx { gap: 1rem; }
+body.theme-orbital-hangar .wx .n { font-size: .92rem; }
+body.theme-orbital-hangar .wx i { color: var(--accent); }
+body.theme-orbital-hangar .wx i.cool { color: var(--muted); }
+body.theme-orbital-hangar .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-orbital-hangar .range-title { font-size: 2.5rem; }
+body.theme-orbital-hangar .range-title span { font-size: 1.35rem; }
+body.theme-orbital-hangar .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-orbital-hangar .strip .lbl,
+body.theme-orbital-hangar .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-orbital-hangar .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-orbital-hangar .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-orbital-hangar .cell.other-month { background: var(--panel); }
+body.theme-orbital-hangar .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-orbital-hangar .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-orbital-hangar .dh .num { font-weight: 800; }
+body.theme-orbital-hangar .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-orbital-hangar .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-orbital-hangar :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-orbital-hangar .ev .n { font-weight: 650; }
+body.theme-orbital-hangar .ev .t { color: var(--muted); }
+body.theme-orbital-hangar .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-orbital-hangar :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-orbital-hangar .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-orbital-hangar .bar.faint { opacity: .68; }
+body.theme-orbital-hangar :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-orbital-hangar .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-orbital-hangar .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-orbital-hangar .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-orbital-hangar .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-orbital-hangar .empty { color: var(--muted); }
+body.theme-orbital-hangar .upnext { background: var(--event); border-color: var(--line); }
+body.theme-orbital-hangar .upnext.soon { background: #53402cdc; border-color: #f6ca6c; }
+body.theme-orbital-hangar .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-orbital-hangar .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-orbital-hangar .values .lbl { color: var(--text); }
+body.theme-orbital-hangar .values .txt { color: var(--accent); }
+body.theme-orbital-hangar #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-orbital-hangar .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-orbital-hangar :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-orbital-hangar.slides-on .rtc-adventure-runner { display: none; }
+body.theme-orbital-hangar .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-orbital-hangar .rtc-adventure-runner.run img { animation: orbital-hangar-step .29s steps(1, end) infinite; }
+body.theme-orbital-hangar .rtc-adventure-runner.arrive img { animation: orbital-hangar-hop .48s steps(5, end) both; }
+body.theme-orbital-hangar .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-orbital-hangar .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-orbital-hangar :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-orbital-hangar .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: orbital-hangar-highlight 1.85s ease-out both;
+}
+body.theme-orbital-hangar.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes orbital-hangar-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes orbital-hangar-hop { 35% { transform: translateY(-14%); } }
+@keyframes orbital-hangar-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-orbital-hangar .rtc-adventure-runner { display: none; }
+  body.theme-orbital-hangar .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-orbital-hangar .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  top: 67%;
+  left: 68%;
+  width: 3.52rem;
+  height: .22rem;
+  border-radius: .12rem;
+  background: linear-gradient(90deg, #4b515d 0 19%, #e5fcff 19% 93%, #88dfff);
+  box-shadow: .18rem 0 .56rem #57bfff;
+  transform-origin: 8% 50%;
+  animation: orbital-hangar-sweep .78s ease-out both;
+}
+@keyframes orbital-hangar-sweep {
+  0% { opacity: 0; transform: rotate(-90deg) scaleX(.32); }
+  24% { opacity: 1; transform: rotate(-65deg); }
+  56% { opacity: 1; transform: rotate(20deg); }
+  100% { opacity: 0; transform: rotate(62deg) scaleX(.83); }
+}

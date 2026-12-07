@@ -20,6 +20,18 @@ window.RTC_THEMES = {
     {
       id: 'pixel-shire', name: 'Pixel Shire', about: 'Pixel landscape across both TVs, with Samwise running between events.',
       css: 'themes/pixel-shire/theme.css', js: 'themes/pixel-shire/theme.js', banner: false, sundays: false
+    },
+    {
+      id: 'platform-world', name: 'Platform World', about: 'Side-view pixel forest with ledges and a bridge. Samwise pops a coin at each event.',
+      css: 'themes/platform-world/theme.css', js: 'themes/platform-world/theme.js', banner: false, sundays: false
+    },
+    {
+      id: 'orbital-hangar', name: 'Orbital Hangar', about: 'Space hangar with a shuttle. Samwise sweeps a blue energy blade at each event.',
+      css: 'themes/orbital-hangar/theme.css', js: 'themes/orbital-hangar/theme.js', banner: false, sundays: false
+    },
+    {
+      id: 'forest-village', name: 'Forest Village', about: 'Top-down village with paths and an orchard. Samwise swipes a gold sword at each event.',
+      css: 'themes/forest-village/theme.css', js: 'themes/forest-village/theme.js', banner: false, sundays: false
     }
   ],
   // Theme scripts register here: hooks[id] = { afterRender(ctx), stop() }

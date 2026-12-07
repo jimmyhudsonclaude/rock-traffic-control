@@ -117,7 +117,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); c
 #status:empty { display: none; }
 
 /* Photo slideshow */
-#slides { position: fixed; inset: 0; background: #000; display: none; z-index: 50; overflow: hidden; }
+#slides { position: fixed; inset: 0; background: #000; display: none; z-index: 1000; overflow: hidden; }
 body.slides-on #slides { display: block; }
 body.slides-on #status { display: none; }
 .sl { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
@@ -173,7 +173,7 @@ body.slides-on #status { display: none; }
 
 /* Sunday: calendar on top, live radar underneath (equal halves) */
 .sun-wrap .side .sday.today { flex: 1; }
-.spanel.radar { flex: 1; padding: 0; overflow: hidden; position: relative; }
+.spanel.radar { flex: 1; padding: 0; overflow: hidden; position: relative; isolation: isolate; } /* keeps the map's layers inside this box, under the slideshow */
 #radar-slot, .radar-box, #radar-map { position: absolute; inset: 0; }
 #radar-map { background: #0b1220; border-radius: 0.6rem; }
 .radar-tag { position: absolute; left: 0.6rem; right: 0.6rem; top: 0.6rem; z-index: 600; display: flex; align-items: baseline; gap: 0.7rem; padding: 0.4rem 0.7rem; border-radius: 0.45rem; background: rgba(10,16,32,.82); }

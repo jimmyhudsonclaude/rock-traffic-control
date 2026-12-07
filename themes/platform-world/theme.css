@@ -1,0 +1,178 @@
+/* Platform World overlays the stock Rock Traffic Control TV pages. */
+body.theme-platform-world {
+  --text: #fffbe8;
+  --muted: #eef1d1;
+  --accent: #f7d678;
+  --panel: #192f1be8;
+  --panel-today: #354c26e8;
+  --line: #d7ed9c88;
+  --tile: #14291494;
+  --event: #314427eb;
+  --event-faint: #243622e8;
+  --accent-ink: #312917;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #2a4b20;
+  background-image:
+    linear-gradient(90deg, #13231356, transparent 60%, #13231356),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-platform-world.screen-2 { background-position: center, center bottom; }
+body.theme-platform-world #app { gap: .6rem; image-rendering: auto; }
+body.theme-platform-world :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-platform-world .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-platform-world .brand { height: auto; }
+body.theme-platform-world .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-platform-world .title i { display: none; }
+body.theme-platform-world .title span { background: none; color: var(--text); }
+body.theme-platform-world .title b { color: var(--accent); }
+body.theme-platform-world .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-platform-world .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-platform-world .wx { gap: 1rem; }
+body.theme-platform-world .wx .n { font-size: .92rem; }
+body.theme-platform-world .wx i { color: var(--accent); }
+body.theme-platform-world .wx i.cool { color: var(--muted); }
+body.theme-platform-world .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-platform-world .range-title { font-size: 2.5rem; }
+body.theme-platform-world .range-title span { font-size: 1.35rem; }
+body.theme-platform-world .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-platform-world .strip .lbl,
+body.theme-platform-world .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-platform-world .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-platform-world .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-platform-world .cell.other-month { background: var(--panel); }
+body.theme-platform-world .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-platform-world .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-platform-world .dh .num { font-weight: 800; }
+body.theme-platform-world .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-platform-world .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-platform-world :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-platform-world .ev .n { font-weight: 650; }
+body.theme-platform-world .ev .t { color: var(--muted); }
+body.theme-platform-world .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-platform-world :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-platform-world .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-platform-world .bar.faint { opacity: .68; }
+body.theme-platform-world :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-platform-world .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-platform-world .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-platform-world .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-platform-world .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-platform-world .empty { color: var(--muted); }
+body.theme-platform-world .upnext { background: var(--event); border-color: var(--line); }
+body.theme-platform-world .upnext.soon { background: #55432ddc; border-color: #f6ca6c; }
+body.theme-platform-world .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-platform-world .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-platform-world .values .lbl { color: var(--text); }
+body.theme-platform-world .values .txt { color: var(--accent); }
+body.theme-platform-world #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-platform-world .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-platform-world :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-platform-world.slides-on .rtc-adventure-runner { display: none; }
+body.theme-platform-world .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-platform-world .rtc-adventure-runner.run img { animation: platform-world-step .29s steps(1, end) infinite; }
+body.theme-platform-world .rtc-adventure-runner.arrive img { animation: platform-world-hop .48s steps(5, end) both; }
+body.theme-platform-world .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-platform-world .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-platform-world :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-platform-world .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: platform-world-highlight 1.85s ease-out both;
+}
+body.theme-platform-world.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes platform-world-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes platform-world-hop { 35% { transform: translateY(-14%); } }
+@keyframes platform-world-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-platform-world .rtc-adventure-runner { display: none; }
+  body.theme-platform-world .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-platform-world .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  right: -.34rem;
+  top: .1rem;
+  width: 1.33rem;
+  height: 1.62rem;
+  border: .1rem solid #845523;
+  background: linear-gradient(90deg, #d9832e 18%, #ffdc6e 18% 42%, #f1aa31 42% 58%, #ffdf72 58% 80%, #dc9031 80%);
+  clip-path: polygon(23% 0,77% 0,77% 9%,91% 9%,91% 21%,100% 21%,100% 79%,91% 79%,91% 91%,77% 91%,77% 100%,23% 100%,23% 91%,9% 91%,9% 79%,0 79%,0 21%,9% 21%,9% 9%,23% 9%);
+  animation: platform-world-coin .95s steps(12, end) both;
+}
+@keyframes platform-world-coin {
+  0% { opacity: 0; transform: translate(-.25rem,.75rem) scaleX(.4); }
+  35% { opacity: 1; transform: translate(.08rem,-.45rem) scaleX(1); }
+  100% { opacity: 0; transform: translate(.7rem,-1.6rem) scaleX(.45); }
+}
