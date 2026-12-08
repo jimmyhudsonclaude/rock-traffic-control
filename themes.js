@@ -62,7 +62,7 @@ window.RTC_THEMES = {
       css: 'themes/firefly-camp/theme.css', js: 'themes/firefly-camp/theme.js', sundays: false
     },
     {
-      id: 'christmas-village', name: 'Christmas Village', about: 'Snowy village at blue hour with a town-square tree. Snow on a few dates, Christmas Day marked, and Samwise hangs a gold ornament.',
+      id: 'christmas-village', name: 'Christmas Village', about: 'Snowy village at blue hour with a town-square tree. Snow on a few dates, Christmas Day marked, snow showers, and Samwise throws snowballs.',
       css: 'themes/christmas-village/theme.css', js: 'themes/christmas-village/theme.js', sundays: false
     }
   ],

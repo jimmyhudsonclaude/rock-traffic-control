@@ -195,39 +195,81 @@ body.theme-christmas-village .dh.rtc-christmas-heading:not(.rtc-christmas-today)
   text-overflow: ellipsis;
 }
 
-/* Samwise arrives in his knit cap and places a gold ornament beside the date. */
+/* Samwise arrives in his knit cap, winds up, and throws a snowball that bursts on the date box. */
 body.theme-christmas-village .rtc-adventure-runner { width: 4.55rem; height: 4.55rem; }
-body.theme-christmas-village .rtc-adventure-runner.arrive img { animation: none; }
-body.theme-christmas-village .rtc-adventure-runner.arrive .rtc-adventure-effect {
+body.theme-christmas-village .rtc-adventure-runner.arrive img { animation: christmas-village-windup .5s ease-out both; transform-origin: 50% 100%; }
+body.theme-christmas-village :is(.rtc-snowball, .rtc-snowburst) { display: none; position: absolute; pointer-events: none; }
+body.theme-christmas-village .rtc-adventure-runner.throw .rtc-snowball {
   display: block;
+  left: var(--bx); top: var(--by);
+  width: 1.3rem; height: 1.3rem;
+  margin: -.65rem 0 0 -.65rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 35%, #e6f0ff 55%, #b9cdee 100%);
+  box-shadow: 0 0 .5rem #ffffffb0;
+  opacity: 0;
+  animation: christmas-village-ball-x .62s linear .3s both, christmas-village-ball-y .62s linear .3s both;
+}
+/* Two stacked animations: one carries the ball sideways, the other lifts it in an arc. */
+body.theme-christmas-village .rtc-adventure-runner.throw .rtc-snowball { translate: 0 0; }
+@keyframes christmas-village-ball-x {
+  0% { opacity: 1; transform: translateX(0); }
+  96% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(var(--dx)); }
+}
+@keyframes christmas-village-ball-y {
+  0% { translate: 0 0; }
+  50% { translate: 0 calc(var(--dy) * .5 + var(--arc)); }
+  100% { translate: 0 var(--dy); }
+}
+body.theme-christmas-village .rtc-adventure-runner.throw .rtc-snowburst {
+  display: block;
+  left: calc(var(--bx) + var(--dx)); top: calc(var(--by) + var(--dy));
+  width: 0; height: 0;
+}
+body.theme-christmas-village .rtc-snowburst i {
   position: absolute;
-  left: 85%;
-  bottom: .48rem;
-  width: .98rem;
-  height: 1.05rem;
-  border: .09rem solid #653f30;
-  border-radius: 42%;
-  background: linear-gradient(112deg,#f6c66b 19%,#fff1ba 21% 36%,#e2a34b 38% 76%,#956034 77%);
-  box-shadow: 0 0 .35rem #ffd9988c;
-  transform-origin: 50% -.13rem;
-  animation: christmas-village-ornament 2.1s ease-out both;
+  left: -.45rem; top: -.45rem;
+  width: .9rem; height: .9rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 .4rem #ffffffc0;
+  opacity: 0;
+  animation: christmas-village-burst 1.3s ease-out .9s both;
 }
-body.theme-christmas-village .rtc-adventure-effect::before {
-  content: "";
-  position: absolute;
-  top: -.2rem;
-  left: .23rem;
-  width: .32rem;
-  height: .21rem;
-  background: #ffe3a2;
-  border: .055rem solid #83593a;
+body.theme-christmas-village .rtc-snowburst i:nth-child(1) { --x: 0rem; --y: -3.2rem; }
+body.theme-christmas-village .rtc-snowburst i:nth-child(2) { --x: 2.3rem; --y: -2.3rem; }
+body.theme-christmas-village .rtc-snowburst i:nth-child(3) { --x: 3.2rem; --y: 0rem; }
+body.theme-christmas-village .rtc-snowburst i:nth-child(4) { --x: 2.3rem; --y: 2.3rem; }
+body.theme-christmas-village .rtc-snowburst i:nth-child(5) { --x: 0rem; --y: 3.2rem; }
+body.theme-christmas-village .rtc-snowburst i:nth-child(6) { --x: -2.3rem; --y: 2.3rem; }
+body.theme-christmas-village .rtc-snowburst i:nth-child(7) { --x: -3.2rem; --y: 0rem; }
+body.theme-christmas-village .rtc-snowburst i:nth-child(8) { --x: -2.3rem; --y: -2.3rem; }
+@keyframes christmas-village-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(1.8); }
+  1%, 20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 1.2rem)) scale(.4); }
 }
-@keyframes christmas-village-ornament {
-  0% { opacity: 0; transform: translateY(-.37rem) rotate(-18deg); }
-  23% { opacity: 1; transform: translateY(0) rotate(9deg); }
-  41%, 78% { opacity: 1; transform: translateY(0) rotate(0); }
-  100% { opacity: 0; transform: translateY(.18rem); }
+@keyframes christmas-village-windup {
+  0% { transform: rotate(0); }
+  40% { transform: rotate(14deg) translateY(-6%); }
+  70% { transform: rotate(-10deg); }
+  100% { transform: rotate(0); }
 }
+/* The date box glows when the snowball lands. */
+body.theme-christmas-village .rtc-adventure-lit::after { animation-delay: .9s; }
 @media (prefers-reduced-motion: reduce) {
-  body.theme-christmas-village .rtc-adventure-effect { animation: none; }
+  body.theme-christmas-village :is(.rtc-snowball, .rtc-snowburst) { display: none !important; }
 }
+
+/* Snow showers: a pixel-snow layer over the calendar, run by the theme script. */
+body.theme-christmas-village .rtc-snowfall {
+  position: fixed; inset: 0; z-index: 35;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  image-rendering: pixelated;
+  opacity: 0; transition: opacity 4s ease;
+}
+body.theme-christmas-village .rtc-snowfall.on { opacity: .9; }
+body.theme-christmas-village.slides-on .rtc-snowfall { display: none; }
+@media (prefers-reduced-motion: reduce) { body.theme-christmas-village .rtc-snowfall { display: none; } }

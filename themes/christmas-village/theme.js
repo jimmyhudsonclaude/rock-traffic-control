@@ -91,6 +91,12 @@
     effect.className = "rtc-adventure-effect";
     costume.append(effect);
     node.append(costume);
+    const ball = document.createElement("span");
+    ball.className = "rtc-snowball";
+    const burst = document.createElement("span");
+    burst.className = "rtc-snowburst";
+    for (let i = 0; i < 8; i++) burst.append(document.createElement("i"));
+    node.append(ball, burst);
     document.body.append(node);
     return node;
   }
@@ -102,7 +108,7 @@
     motion = null;
     if (actor) {
       actor.hidden = true;
-      actor.classList.remove("run", "arrive");
+      actor.classList.remove("run", "arrive", "throw");
     }
     highlighted?.classList.remove("rtc-adventure-lit");
     highlighted = null;
@@ -148,10 +154,20 @@
 
     function finish() {
       actor.classList.remove("run");
-      actor.classList.add("arrive");
+      // Face the date box and throw a snowball at its middle.
+      actor.classList.add("left");
+      const w = actor.offsetWidth || width, h = actor.offsetHeight || height;
+      const bx = w * .2, by = h * .3;
+      const tx = rect.left + rect.width / 2 - end.x, ty = rect.top + rect.height / 2 - end.y;
+      actor.style.setProperty("--bx", bx + "px");
+      actor.style.setProperty("--by", by + "px");
+      actor.style.setProperty("--dx", (tx - bx) + "px");
+      actor.style.setProperty("--dy", (ty - by) + "px");
+      actor.style.setProperty("--arc", -Math.max(h * 1.2, rect.height * .35) + "px");
+      actor.classList.add("arrive", "throw");
       highlighted = cell;
       highlighted.classList.add("rtc-adventure-lit");
-      cleanup = setTimeout(clearVisit, 2180);
+      cleanup = setTimeout(clearVisit, 2900);
     }
 
     if (reduced.matches) {
@@ -185,6 +201,72 @@
     }, slotMs - (Date.now() % slotMs) + 35);
   }
 
+
+  // ---------- Snow showers ----------
+  // Both TVs use the same clock math, so they snow at the same time.
+  // Each 20-minute block gets one shower of about 50 seconds, starting at a
+  // random-looking (but shared) moment in that block.
+  const BLOCK = 20 * 60000, SHOWER = 50000;
+  const forceSnow = /[?&]snow\b/.test(location.search);
+  let snowTimer, shower = null;
+  function showerStart(block) {
+    const n = Math.sin(block * 12.9898) * 43758.5453;
+    return block * BLOCK + Math.floor((n - Math.floor(n)) * (BLOCK - SHOWER));
+  }
+  function snowing(now) {
+    if (forceSnow) return true;
+    const start = showerStart(Math.floor(now / BLOCK));
+    return now >= start && now < start + SHOWER;
+  }
+  function startSnow() {
+    if (shower) return;
+    const c = document.createElement("canvas");
+    c.className = "rtc-snowfall";
+    // Draw at a quarter of the screen size and let it scale up: chunky pixel flakes, light work for the TV box.
+    c.width = Math.round(innerWidth / 4);
+    c.height = Math.round(innerHeight / 4);
+    document.body.append(c);
+    const g = c.getContext("2d");
+    const flakes = Array.from({ length: 110 }, () => ({
+      x: Math.random() * c.width,
+      y: Math.random() * c.height - c.height,
+      v: .18 + Math.random() * .35,
+      a: 1 + Math.random() * 3,
+      w: .5 + Math.random(),
+      p: Math.random() * 6,
+      s: Math.random() < .25 ? 2 : 1,
+      o: .55 + Math.random() * .45
+    }));
+    const me = { c, raf: 0 };
+    const frame = () => {
+      me.raf = requestAnimationFrame(frame);
+      g.clearRect(0, 0, c.width, c.height);
+      const t = performance.now() / 1000;
+      g.fillStyle = "#ffffff";
+      for (const f of flakes) {
+        f.y += f.v;
+        if (f.y > c.height + 4) { f.y = -4; f.x = Math.random() * c.width; }
+        g.globalAlpha = f.o;
+        g.fillRect(Math.round(f.x + Math.sin(t * f.w + f.p) * f.a), Math.round(f.y), f.s, f.s);
+      }
+    };
+    frame();
+    requestAnimationFrame(() => c.classList.add("on"));
+    shower = me;
+  }
+  function stopSnow(now) {
+    if (!shower) return;
+    const me = shower;
+    shower = null;
+    me.c.classList.remove("on");
+    const end = () => { cancelAnimationFrame(me.raf); me.c.remove(); };
+    if (now) end(); else setTimeout(end, 4200);
+  }
+  function snowCheck() {
+    if (reduced.matches) return;
+    if (snowing(Date.now())) startSnow(); else stopSnow();
+  }
+
   RTC_THEMES.hooks[id] = {
     afterRender(next) {
       clearVisit();
@@ -194,6 +276,7 @@
       previous = position = null;
       if (!actor) actor = makeActor();
       schedule();
+      if (!snowTimer) { snowCheck(); snowTimer = setInterval(snowCheck, 5000); }
     },
     stop() {
       clearTimeout(timer);
@@ -201,6 +284,9 @@
       clearVisit();
       clearDecoration();
       actor?.remove();
+      clearInterval(snowTimer);
+      snowTimer = null;
+      stopSnow(true);
       actor = ctx = previous = position = null;
     }
   };
