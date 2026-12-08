@@ -60,6 +60,10 @@ window.RTC_THEMES = {
     {
       id: 'firefly-camp', name: 'Firefly Camp', about: 'Moonlit lake with a campfire and glowing tent. Samwise lets a firefly out at each visit.',
       css: 'themes/firefly-camp/theme.css', js: 'themes/firefly-camp/theme.js', sundays: false
+    },
+    {
+      id: 'christmas-village', name: 'Christmas Village', about: 'Snowy village at blue hour with a town-square tree. Snow on a few dates, Christmas Day marked, and Samwise hangs a gold ornament.',
+      css: 'themes/christmas-village/theme.css', js: 'themes/christmas-village/theme.js', sundays: false
     }
   ],
   // Theme scripts register here: hooks[id] = { afterRender(ctx), stop() }

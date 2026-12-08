@@ -1,0 +1,233 @@
+/* Christmas Village overlays the stock Rock Traffic Control TV pages. */
+body.theme-christmas-village {
+  --text: #fff8ed;
+  --muted: #e4eafd;
+  --accent: #ffdf9e;
+  --panel: #23334dec;
+  --panel-today: #3a4862ed;
+  --line: #dae6ff88;
+  --tile: #25345599;
+  --event: #384969ec;
+  --event-faint: #34435fee;
+  --accent-ink: #23304a;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #293e70;
+  background-image:
+    linear-gradient(90deg, #26365945, transparent 60%, #26365945),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-christmas-village.screen-2 { background-position: center, center bottom; }
+body.theme-christmas-village #app { gap: .6rem; image-rendering: auto; }
+body.theme-christmas-village :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-christmas-village .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-christmas-village .brand { height: auto; }
+body.theme-christmas-village .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-christmas-village .title i { display: none; }
+body.theme-christmas-village .title span { background: none; color: var(--text); }
+body.theme-christmas-village .title b { color: var(--accent); }
+body.theme-christmas-village .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-christmas-village .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-christmas-village .wx { gap: 1rem; }
+body.theme-christmas-village .wx .n { font-size: .92rem; }
+body.theme-christmas-village .wx i { color: var(--accent); }
+body.theme-christmas-village .wx i.cool { color: var(--muted); }
+body.theme-christmas-village .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-christmas-village .range-title { font-size: 2.5rem; }
+body.theme-christmas-village .range-title span { font-size: 1.35rem; }
+body.theme-christmas-village .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-christmas-village .strip .lbl,
+body.theme-christmas-village .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-christmas-village .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-christmas-village .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-christmas-village .cell.other-month { background: var(--panel); }
+body.theme-christmas-village .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-christmas-village .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-christmas-village .dh .num { font-weight: 800; }
+body.theme-christmas-village .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-christmas-village .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-christmas-village :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-christmas-village .ev .n { font-weight: 650; }
+body.theme-christmas-village .ev .t { color: var(--muted); }
+body.theme-christmas-village .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-christmas-village :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-christmas-village .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-christmas-village .bar.faint { opacity: .68; }
+body.theme-christmas-village :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-christmas-village .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-christmas-village .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-christmas-village .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-christmas-village .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-christmas-village .empty { color: var(--muted); }
+body.theme-christmas-village .upnext { background: var(--event); border-color: var(--line); }
+body.theme-christmas-village .upnext.soon { background: #6c4c45df; border-color: #f6ca6c; }
+body.theme-christmas-village .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-christmas-village .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-christmas-village .values .lbl { color: var(--text); }
+body.theme-christmas-village .values .txt { color: var(--accent); }
+body.theme-christmas-village #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-christmas-village .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-christmas-village :is(.rtc-adventure-runner[hidden], .rtc-adventure-effect) { display: none; }
+body.theme-christmas-village.slides-on .rtc-adventure-runner { display: none; }
+body.theme-christmas-village .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-christmas-village .rtc-adventure-runner.run img { animation: christmas-village-step .29s steps(1, end) infinite; }
+body.theme-christmas-village .rtc-adventure-runner.arrive img { animation: christmas-village-hop .48s steps(5, end) both; }
+body.theme-christmas-village .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-christmas-village .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-christmas-village :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-christmas-village .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: christmas-village-highlight 1.85s ease-out both;
+}
+body.theme-christmas-village.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes christmas-village-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes christmas-village-hop { 35% { transform: translateY(-14%); } }
+@keyframes christmas-village-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-christmas-village .rtc-adventure-runner { display: none; }
+  body.theme-christmas-village .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+/* Snow rests just inside a few date boxes. The dates and events stay in the kit's grid. */
+body.theme-christmas-village .cell.rtc-christmas-snow::before {
+  content: "";
+  position: absolute;
+  inset: -.04rem .05rem auto .05rem;
+  height: .58rem;
+  pointer-events: none;
+  border-radius: .35rem .35rem 0 0;
+  background: linear-gradient(#fcfaff 58%,#badbfb 59%);
+  clip-path: polygon(0 0,100% 0,100% 56%,94% 56%,94% 82%,87% 82%,87% 53%,76% 53%,76% 73%,67% 73%,67% 100%,60% 100%,60% 67%,46% 67%,46% 90%,38% 90%,38% 56%,27% 56%,27% 76%,16% 76%,16% 48%,7% 48%,7% 68%,0 68%);
+}
+body.theme-christmas-village .cell.rtc-christmas-day {
+  border-color: #ffdb89;
+  background:
+    radial-gradient(ellipse at 15% 8%,#9e573bb0,transparent 70%),
+    linear-gradient(155deg,#812c43e8,#492638ee);
+  box-shadow: inset 0 0 0 .12rem #ffdb897d, 0 0 .57rem #f5bb6175;
+}
+body.theme-christmas-village .dh.rtc-christmas-heading .num { color: #ffe6ae; }
+body.theme-christmas-village .dh.rtc-christmas-heading .badge { background: #ffdf9e; color: #4a2e2e; }
+body.theme-christmas-village .dh.rtc-christmas-heading:not(.rtc-christmas-today)::after {
+  content: "Christmas Day";
+  margin-left: auto;
+  min-width: 0;
+  padding: .09rem .29rem;
+  border-radius: .17rem;
+  background: #ffdf9e;
+  color: #532f35;
+  text-shadow: none;
+  font-size: .77rem;
+  font-weight: 850;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Samwise arrives in his knit cap and places a gold ornament beside the date. */
+body.theme-christmas-village .rtc-adventure-runner { width: 4.55rem; height: 4.55rem; }
+body.theme-christmas-village .rtc-adventure-runner.arrive img { animation: none; }
+body.theme-christmas-village .rtc-adventure-runner.arrive .rtc-adventure-effect {
+  display: block;
+  position: absolute;
+  left: 85%;
+  bottom: .48rem;
+  width: .98rem;
+  height: 1.05rem;
+  border: .09rem solid #653f30;
+  border-radius: 42%;
+  background: linear-gradient(112deg,#f6c66b 19%,#fff1ba 21% 36%,#e2a34b 38% 76%,#956034 77%);
+  box-shadow: 0 0 .35rem #ffd9988c;
+  transform-origin: 50% -.13rem;
+  animation: christmas-village-ornament 2.1s ease-out both;
+}
+body.theme-christmas-village .rtc-adventure-effect::before {
+  content: "";
+  position: absolute;
+  top: -.2rem;
+  left: .23rem;
+  width: .32rem;
+  height: .21rem;
+  background: #ffe3a2;
+  border: .055rem solid #83593a;
+}
+@keyframes christmas-village-ornament {
+  0% { opacity: 0; transform: translateY(-.37rem) rotate(-18deg); }
+  23% { opacity: 1; transform: translateY(0) rotate(9deg); }
+  41%, 78% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(.18rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-christmas-village .rtc-adventure-effect { animation: none; }
+}
