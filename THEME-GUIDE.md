@@ -1,6 +1,6 @@
 # TV Themes: Quick Guide
 
-Rock Traffic Control has twelve looks: **Original** (the dark navy calendar) plus eleven pixel-art scenes with Samwise: **Pixel Shire**, **Platform World**, **Orbital Hangar**, **Forest Village**, **Retro Airfield**, **Midnight Arcade**, **Lazy Beach**, **Deep Sea Station**, **Rainy Bookshop**, **Dinosaur Dig**, and **Firefly Camp**. Your events, weather, and settings stay the same in every theme. Only the look changes.
+Rock Traffic Control has thirteen looks: **Original** (the dark navy calendar) plus twelve pixel-art scenes with Samwise: **Pixel Shire**, **Platform World**, **Orbital Hangar**, **Forest Village**, **Retro Airfield**, **Midnight Arcade**, **Lazy Beach**, **Deep Sea Station**, **Rainy Bookshop**, **Dinosaur Dig**, **Firefly Camp**, and **Christmas Village**. Your events, weather, and settings stay the same in every theme. Only the look changes.
 
 ## Switching themes
 
