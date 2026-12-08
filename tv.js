@@ -120,14 +120,22 @@
     });
   }
 
+  // Forecast for TV 1. A failed check keeps the last good forecast and tries again in a minute,
+  // so a hiccup at startup doesn't leave the forecast blank until the next half-hour check.
+  let wxRetry;
   async function loadWeather() {
     if (SCREEN !== 1) return;
+    clearTimeout(wxRetry);
     try {
-      weather = await (await fetch(WEATHER_URL)).json();
+      const w = await (await fetch(WEATHER_URL)).json();
+      if (!w || !w.daily || !w.daily.time || !w.daily.time.length) throw new Error('no forecast');
+      weather = w;
       const el = $('wx');
       if (el) el.innerHTML = weatherHtml();
       radarNow();
-    } catch (e) { /* keep the old forecast */ }
+    } catch (e) {
+      wxRetry = setTimeout(loadWeather, 60000);
+    }
   }
 
   function wxIcon(code) {
