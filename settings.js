@@ -105,9 +105,12 @@
   }
 
   function renderTheme() {
-    $('tv-theme').innerHTML = RTC_THEMES.list.map((t) =>
-      `<button data-v="${t.id}"><b>${RTC.esc(t.name)}</b><span>${RTC.esc(t.about || '')}</span></button>`).join('');
-    seg('tv-theme', RTC_THEMES.find(s.theme).id, (v) => { s.theme = v; });
+    const cur = RTC_THEMES.find(s.theme);
+    const box = $('tv-theme');
+    box.innerHTML = `<select id="tv-theme-pick" aria-label="TV theme">${RTC_THEMES.list.map((t) =>
+      `<option value="${t.id}"${t.id === cur.id ? ' selected' : ''}>${RTC.esc(t.name)}</option>`).join('')}</select>` +
+      `<p class="hint" id="tv-theme-about">${RTC.esc(cur.about || '')}</p>`;
+    $('tv-theme-pick').onchange = (e) => { s.theme = e.target.value; renderTheme(); changed(); };
   }
 
   function renderHidden() {
