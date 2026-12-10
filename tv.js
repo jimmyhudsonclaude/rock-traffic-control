@@ -181,6 +181,7 @@
     if (PREVIEW && forceMode === 'sunday') return true;
     if (FORCE_WEEKDAY || (PREVIEW && forceMode === 'calendar')) return false;
     if (FORCE_SUNDAY) return true;
+    if (calendarHold()) return false; // "Show calendar now" uses the regular week view
     return new Date().getDay() === 0 && settings.sundayWeekday !== RTC.ymd(new Date());
   };
   const sundayOn = (k) => (settings.sundayPanels || []).indexOf(k) >= 0;
@@ -546,12 +547,14 @@
   }
 
   // ---------- photo slideshow ----------
+  // "Show calendar now" on the settings page: calendar until this time, then back to the schedule.
+  const calendarHold = () => !PREVIEW && Number(settings.calendarUntil || 0) > Date.now();
   const toMin = (s) => { const p = String(s || '0:00').split(':').map(Number); return p[0] * 60 + (p[1] || 0); };
 
   function wantMode() {
     if (forceMode === 'slides' || forceMode === 'calendar') return forceMode;
     if (forceMode === 'sunday') return 'calendar';
-    if (!settings.slideshowOn) return 'calendar';
+    if (!settings.slideshowOn || calendarHold()) return 'calendar';
     const now = new Date(), min = now.getHours() * 60 + now.getMinutes();
     if (now.getDay() === 0 && settings.sundayStart && settings.sundayEnd) // Sunday has its own hours
       return min >= toMin(settings.sundayStart) && min < toMin(settings.sundayEnd) ? 'calendar' : 'slides';

@@ -28,6 +28,7 @@
     savedJson = JSON.stringify(s);
     setupPreviews();
     renderAll();
+    showCalHold();
     if (RTC.MOCK) setStatus('Preview mode: changes are saved in this browser only', '');
   }
 
@@ -336,6 +337,41 @@
 
   // ---------- wire up buttons ----------
   $('refresh-tvs').onclick = refreshTvs;
+
+  // ---------- show calendar now (outside the normal hours, for a while) ----------
+  function showCalHold() {
+    if (!savedJson) return;
+    const until = Number(JSON.parse(savedJson).calendarUntil || 0);
+    const on = until > Date.now();
+    $('cal-hold-end').style.display = on ? '' : 'none';
+    $('cal-hold-msg').textContent = on
+      ? 'Calendar showing until ' + new Date(until).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ', then back to the normal schedule.'
+      : 'Shows the week view outside normal hours, then goes back on its own.';
+  }
+  async function setCalHold(until, label) {
+    const btns = document.querySelectorAll('.cal-hold, #cal-hold-end');
+    btns.forEach((b) => { b.disabled = true; });
+    $('cal-hold-msg').textContent = 'Sending…';
+    try {
+      const saved = JSON.parse(savedJson);
+      saved.calendarUntil = until;
+      const r = await RTC.post({ action: 'saveSettings', settings: saved });
+      const fresh = RTC.withDefaults(r.settings);
+      savedJson = JSON.stringify(fresh);
+      s.calendarUntil = fresh.calendarUntil; // keep any unsaved edits as they are
+      changed();
+      showCalHold();
+      $('cal-hold-msg').textContent += ' ' + label;
+    } catch (e) {
+      $('cal-hold-msg').textContent = 'Could not send: ' + e.message;
+    }
+    btns.forEach((b) => { b.disabled = false; });
+  }
+  document.querySelectorAll('.cal-hold').forEach((b) => {
+    b.onclick = () => setCalHold(Date.now() + Number(b.dataset.hours) * 3600000, 'The TVs switch within 5 minutes.');
+  });
+  $('cal-hold-end').onclick = () => setCalHold(0, 'The TVs go back within 5 minutes.');
+  setInterval(showCalHold, 60000);
   $('hidden-add').onclick = addHidden;
   $('hidden-new').onkeydown = (e) => { if (e.key === 'Enter') addHidden(); };
   $('rule-add').onclick = () => { s.colorRules.push({ word: '', color: 'teal' }); renderRules(); const ins = $('rules').querySelectorAll('input'); ins[ins.length - 1].focus(); };
