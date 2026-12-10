@@ -1,6 +1,11 @@
 // Settings page: edit, preview live, then save.
+// The same code also runs inside the Rock Admin Dashboard (Office TVs tab). There, window.RTC_HOST
+// supplies: prefix (element ids start with it), api (get/post through Google Drive instead of the
+// script link), thumbs (still pictures instead of live previews), and a few dashboard-only notes.
 (() => {
-  const $ = (id) => document.getElementById(id);
+  const H = window.RTC_HOST || {};
+  const api = H.api || RTC;
+  const $ = (id) => document.getElementById((H.prefix || '') + id);
   let s = RTC.withDefaults({});
   let savedJson = '';
   let viewKey = '', shortKey = '';
@@ -11,29 +16,35 @@
   // ---------- load ----------
   async function init() {
     try {
-      const d = await RTC.get('admin');
+      const d = await api.get('admin');
       s = RTC.withDefaults(d.settings);
       viewKey = d.viewKey || '';
       shortKey = d.shortKey || '';
       photoFolderUrl = d.photoFolderUrl || '';
       photoCount = d.photoCount || 0;
       seen = d.seen || {};
-      if (s.bannerVersion) { try { bannerUrl = (await RTC.get('banner')).dataUrl || null; } catch (e) { /* ignore */ } }
+      if (s.bannerVersion) { try { bannerUrl = (await api.get('banner')).dataUrl || null; } catch (e) { /* ignore */ } }
     } catch (e) {
       $('main').style.display = 'none';
       $('fatal').style.display = 'block';
       $('save').style.display = 'none';
+      if (H.onFail) H.onFail(e);
       return;
     }
+    $('main').style.display = '';
+    $('fatal').style.display = 'none';
+    $('save').style.display = '';
     savedJson = JSON.stringify(s);
     setupPreviews();
     renderAll();
     showLive();
-    if (RTC.MOCK) setStatus('Preview mode: changes are saved in this browser only', '');
+    if (RTC.MOCK && !H.api) setStatus('Preview mode: changes are saved in this browser only', '');
+    if (H.onLoad) H.onLoad(d);
   }
 
   // ---------- previews ----------
   function setupPreviews() {
+    if (H.thumbs) { H.thumbs(s, previewMode); return; }
     const k = RTC.key() || 'preview';
     ['pv1', 'pv2'].forEach((id, i) => {
       const f = $(id);
@@ -49,6 +60,7 @@
 
   let pt;
   function pushPreview() {
+    if (H.thumbs) { H.thumbs(s, previewMode); return; }
     clearTimeout(pt);
     pt = setTimeout(() => {
       ['pv1', 'pv2'].forEach((id) => {
@@ -108,9 +120,9 @@
   function renderTheme() {
     const cur = RTC_THEMES.find(s.theme);
     const box = $('tv-theme');
-    box.innerHTML = `<select id="tv-theme-pick" aria-label="TV theme">${RTC_THEMES.list.map((t) =>
+    box.innerHTML = `<select id="${H.prefix || ''}tv-theme-pick" aria-label="TV theme">${RTC_THEMES.list.map((t) =>
       `<option value="${t.id}"${t.id === cur.id ? ' selected' : ''}>${RTC.esc(t.name)}</option>`).join('')}</select>` +
-      `<p class="hint" id="tv-theme-about">${RTC.esc(cur.about || '')}</p>`;
+      `<p class="hint" id="${H.prefix || ''}tv-theme-about">${RTC.esc(cur.about || '')}</p>`;
     $('tv-theme-pick').onchange = (e) => { s.theme = e.target.value; renderTheme(); changed(); };
   }
 
@@ -242,6 +254,7 @@
       `<div class="value-row" data-i="${i}"><input type="text" value="${RTC.esc(f)}">` +
       `<button class="icon" aria-label="Remove feed"><i class="ti ti-trash"></i></button></div>`).join('') ||
       '<p class="hint">No feeds yet. Paste your Planning Center calendar link below.</p>';
+    if (H.feedsHtml) { $('feeds').innerHTML = H.feedsHtml(); return; }
     $('feeds').querySelectorAll('.value-row').forEach((row) => {
       const i = +row.dataset.i;
       row.querySelector('input').oninput = (e) => { s.feeds[i] = e.target.value; changed(); };
@@ -250,6 +263,7 @@
   }
 
   function renderLinks() {
+    if (H.linksHtml) { $('links').innerHTML = H.linksHtml(); return; }
     const base = location.href.replace(/settings\.html.*$/, '');
     const k = viewKey || 'preview';
     $('links').innerHTML = [1, 2].map((n) => `<strong>TV ${n}</strong><code>${RTC.esc(`${base}tv.html?screen=${n}#key=${k}`)}</code>` +
@@ -276,7 +290,7 @@
     try {
       setStatus('Uploading banner…', '');
       const dataUrl = await shrinkImage(file);
-      const r = await RTC.post({ action: 'uploadBanner', dataUrl });
+      const r = await api.post({ action: 'uploadBanner', dataUrl });
       bannerUrl = dataUrl;
       s.bannerVersion = r.settings.bannerVersion;
       const saved = JSON.parse(savedJson); saved.bannerVersion = s.bannerVersion; savedJson = JSON.stringify(saved);
@@ -287,7 +301,7 @@
 
   async function removeBanner() {
     try {
-      const r = await RTC.post({ action: 'removeBanner' });
+      const r = await api.post({ action: 'removeBanner' });
       bannerUrl = null;
       s.bannerVersion = r.settings.bannerVersion;
       const saved = JSON.parse(savedJson); saved.bannerVersion = s.bannerVersion; savedJson = JSON.stringify(saved);
@@ -302,9 +316,9 @@
     s.coreValues = s.coreValues.map((v) => v.trim()).filter(Boolean);
     s.feeds = s.feeds.map((v) => v.trim()).filter(Boolean);
     $('save').disabled = true;
-    setStatus('Saving…', '');
+    setStatus(H.savingText || 'Saving…', '');
     try {
-      const r = await RTC.post({ action: 'saveSettings', settings: s });
+      const r = await api.post({ action: 'saveSettings', settings: s });
       s = RTC.withDefaults(r.settings);
       savedJson = JSON.stringify(s);
       renderAll(); pushPreview();
@@ -319,11 +333,11 @@
   async function refreshTvs() {
     const b = $('refresh-tvs');
     b.disabled = true;
-    $('refresh-msg').textContent = 'Sending…';
+    $('refresh-msg').textContent = H.sendingText || 'Sending…';
     try {
       const saved = JSON.parse(savedJson);
       saved.reloadAt = Date.now();
-      const r = await RTC.post({ action: 'saveSettings', settings: saved });
+      const r = await api.post({ action: 'saveSettings', settings: saved });
       const fresh = RTC.withDefaults(r.settings);
       savedJson = JSON.stringify(fresh);
       s.reloadAt = fresh.reloadAt; // keep any unsaved edits as they are
@@ -353,16 +367,16 @@
     $('live-msg').textContent = (m ? (m === 'calendar' ? 'Calendar' : 'Slideshow') + ' until ' + t + ', then back to the normal schedule.' : 'TVs follow the normal schedule.') + (note ? ' ' + note : '');
   }
   async function pickLive(v) {
-    const btns = document.querySelectorAll('#live-mode button');
+    const btns = $('live-mode').querySelectorAll('button');
     btns.forEach((b) => { b.disabled = true; });
-    $('live-msg').textContent = 'Sending…';
+    $('live-msg').textContent = H.sendingText || 'Sending…';
     try {
       const saved = JSON.parse(savedJson);
       saved.liveMode = v || '';
       saved.liveUntil = v ? Date.now() + LIVE_HOURS * 3600000 : 0;
       saved.liveSetAt = Date.now();
       delete saved.calendarUntil; // older version of this switch
-      const r = await RTC.post({ action: 'saveSettings', settings: saved });
+      const r = await api.post({ action: 'saveSettings', settings: saved });
       const fresh = RTC.withDefaults(r.settings);
       savedJson = JSON.stringify(fresh);
       s.liveMode = fresh.liveMode; s.liveUntil = fresh.liveUntil; s.liveSetAt = fresh.liveSetAt; delete s.calendarUntil; // keep any unsaved edits as they are
@@ -411,5 +425,6 @@
   $('save').onclick = save;
   window.addEventListener('beforeunload', (e) => { if (JSON.stringify(s) !== savedJson) { e.preventDefault(); e.returnValue = ''; } });
 
-  init();
+  if (H.start) H.start({ init, dirty: () => !!savedJson && JSON.stringify(s) !== savedJson });
+  else init();
 })();

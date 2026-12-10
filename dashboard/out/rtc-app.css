@@ -1,0 +1,73 @@
+#rtc-app { --bg: var(--t-bg); --card: var(--t-card); --text: var(--t-ink); --muted: var(--t-muted); --line: var(--t-line); --accent: var(--t-blue); --accent-soft: var(--t-tint); --danger: var(--t-down); --ok: var(--t-up); font: inherit; max-width: 1180px; }
+#rtc-app * { box-sizing: border-box; }
+#rtc-app { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, system-ui, sans-serif; }
+#rtc-app .top { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+#rtc-app .top-in { max-width: 1120px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 16px; }
+#rtc-app .top h1 { font: 800 22px Montserrat, Inter, sans-serif; margin: 0; display: flex; align-items: center; gap: 10px; }
+#rtc-app .top h1 i { color: var(--accent); transform: rotate(45deg); }
+#rtc-app #rtc-save-status { margin-left: auto; color: var(--muted); font-size: 14px; text-align: right; }
+#rtc-app #rtc-save-status.dirty { color: var(--accent); font-weight: 600; }
+#rtc-app #rtc-save-status.err { color: var(--danger); }
+#rtc-app #rtc-save-status.ok { color: var(--ok); }
+#rtc-app button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); padding: 8px 14px; }
+#rtc-app button:hover { border-color: var(--accent); }
+#rtc-app button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; padding: 9px 20px; }
+#rtc-app button.primary:disabled { opacity: .45; cursor: default; }
+#rtc-app button.icon { padding: 6px 9px; line-height: 1; color: var(--muted); }
+#rtc-app button.icon:hover { color: var(--danger); border-color: var(--danger); }
+#rtc-app .rtc-main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; display: grid; gap: 20px; }
+#rtc-app .previews { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+#rtc-app .pv-label { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; }
+#rtc-app .pv { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; border: 6px solid #1b1f29; }
+#rtc-app .pv iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+#rtc-app .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+#rtc-app .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+#rtc-app .card h2 { font-size: 17px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+#rtc-app .card h2 i { color: var(--accent); font-size: 20px; }
+#rtc-app .hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+#rtc-app .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+#rtc-app .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 99px; padding: 5px 6px 5px 12px; font-size: 14px; }
+#rtc-app .chip button { border: 0; background: transparent; padding: 2px 5px; color: var(--muted); }
+#rtc-app .chip button:hover { color: var(--danger); }
+#rtc-app .addrow { display: flex; gap: 8px; }
+#rtc-app input[type=text], #rtc-app textarea, #rtc-app select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+#rtc-app input:focus, #rtc-app textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+#rtc-app textarea { resize: vertical; min-height: 60px; }
+#rtc-app .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#rtc-app .seg button { border: 0; border-radius: 0; padding: 7px 14px; background: transparent; }
+#rtc-app .seg button + button { border-left: 1px solid var(--line); }
+#rtc-app .seg button.on { background: var(--accent); color: #fff; }
+#rtc-app .seg.multi button { padding: 7px 11px; }
+#rtc-app .themes select { min-width: 260px; font-size: 16px; }
+#rtc-app .themes .hint { margin: 8px 0 0; }
+#rtc-app select { width: auto; }
+#rtc-app .field { margin-bottom: 16px; }
+#rtc-app .field > label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+#rtc-app .rule { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+#rtc-app .swatches { display: flex; gap: 4px; }
+#rtc-app .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; padding: 0; }
+#rtc-app .sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--card) inset; }
+#rtc-app .range { display: flex; align-items: center; gap: 12px; }
+#rtc-app .range input { flex: 1; }
+#rtc-app .value-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; max-width: 560px; }
+#rtc-app .banner-box { background: #0a1020; border-radius: 8px; padding: 14px; min-height: 90px; display: flex; align-items: center; margin-bottom: 12px; }
+#rtc-app .banner-box img { max-width: 100%; max-height: 120px; }
+#rtc-app .banner-box .bt { font: 800 28px Montserrat, Inter, sans-serif; color: #fff; display: flex; gap: 10px; align-items: center; }
+#rtc-app .banner-box .bt i { color: #38bdf8; transform: rotate(45deg); }
+#rtc-app .cal { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+#rtc-app .cal .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+#rtc-app .links code { display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; word-break: break-all; margin: 4px 0 12px; }
+#rtc-app #rtc-fatal { display: none; max-width: 640px; margin: 60px auto; padding: 0 16px; text-align: center; }
+@media (max-width: 800px) {
+#rtc-app .previews, #rtc-app .grid2 { grid-template-columns: 1fr; }
+#rtc-app .rule { grid-template-columns: 1fr; }
+}
+#rtc-app .top { position: sticky; top: 0; border-radius: 10px; }
+#rtc-app .top-in, #rtc-app .rtc-main { max-width: none; }
+#rtc-app .top h1 { font: 800 22px var(--display, inherit); }
+#rtc-app #rtc-pulse { font-size: 12.5px; margin: 0; }
+#rtc-app #rtc-pulse.warn { color: var(--danger); font-weight: 600; }
+#rtc-app .pv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#rtc-app button.primary { color: var(--t-on, #fff); }
+#rtc-app #rtc-fatal { text-align: left; margin: 30px 0; }
+#rtc-app { font-family: var(--body, inherit); }

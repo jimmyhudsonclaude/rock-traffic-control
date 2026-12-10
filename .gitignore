@@ -4,3 +4,7 @@ android/build/
 android/*.apk
 android/release.keystore
 android/*.idsig
+
+# local test files for the dashboard tab
+_blob/
+zz-dash-test.html

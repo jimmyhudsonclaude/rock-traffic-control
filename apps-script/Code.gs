@@ -21,6 +21,12 @@ function setup() {
     if (t.getHandlerFunction() === 'checkScreens') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('checkScreens').timeBased().everyHours(1).create();
+  // Every-minute mailbox check for the Rock Admin Dashboard (see dashboardSync below).
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'dashboardSync') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('dashboardSync').timeBased().everyMinutes(1).create();
+  dashboardSync();
   UrlFetchApp.fetch('https://calendar.planningcenteronline.com', { muteHttpExceptions: true });
   UrlFetchApp.fetch('https://api.planningcenteronline.com', { muteHttpExceptions: true });
   Logger.log('TV key: ' + SP.getProperty('VIEW_KEY'));
@@ -518,3 +524,78 @@ function checkScreens() {
     SP.deleteProperty('FEED_ALERTED');
   }
 }
+
+// ---------- Rock Admin Dashboard mailbox ----------
+// The dashboard can't call this script directly, so the two trade small files in the
+// "Rock Traffic Control" Drive folder:
+//   rtc-state.json      written here: the settings and TV status the dashboard shows.
+//   rtc-req-<id>.json   written by the dashboard: a change to make (save, banner, refresh).
+// A timer runs dashboardSync every minute (setup() turns it on).
+// Private things stay out of these files: the calendar feed links and the TV keys.
+const STATE_FILE = 'rtc-state.json';
+
+function dashboardSync() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const folder = bannerFolder_();
+    const done = JSON.parse(SP.getProperty('DASH_DONE') || '[]');
+    const reqs = [];
+    const it = folder.searchFiles("title contains 'rtc-req-' and trashed = false");
+    while (it.hasNext()) reqs.push(it.next());
+    reqs.sort(function (a, b) { return a.getDateCreated() - b.getDateCreated(); });
+    reqs.forEach(function (f) {
+      let id = f.getName();
+      try {
+        const body = JSON.parse(f.getBlob().getDataAsString());
+        id = body.id || id;
+        if (!done.some(function (d) { return d.id === id; })) {
+          dashboardRequest_(body);
+          done.unshift({ id: id, ok: true, at: Date.now() });
+        }
+      } catch (err) {
+        done.unshift({ id: id, ok: false, error: String(err && err.message || err), at: Date.now() });
+      }
+      try { f.setTrashed(true); } catch (e) { /* the next run tries again; done[] stops a repeat */ }
+    });
+    SP.setProperty('DASH_DONE', JSON.stringify(done.slice(0, 25)));
+    writeState_(folder, done.slice(0, 25), reqs.length > 0);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function dashboardRequest_(body) {
+  if (body.action === 'saveSettings') {
+    const s = body.settings || {};
+    s.feeds = getSettings_().feeds || []; // feed links never travel through Drive; change them on the settings page
+    saveSettings_(s);
+  } else if (body.action === 'uploadBanner') saveBanner_(body.dataUrl);
+  else if (body.action === 'removeBanner') removeBanner_();
+  else throw new Error('Unknown request: ' + body.action);
+}
+
+function writeState_(folder, done, changed) {
+  const s = withLive_(getSettings_());
+  const feedCount = (s.feeds || []).filter(function (u) { return String(u).trim(); }).length;
+  delete s.feeds;
+  let photoCount = 0, photoFolderUrl = '';
+  try { photoCount = listPhotos_().length; photoFolderUrl = slideshowFolder_().getUrl(); } catch (e) { /* leave blank */ }
+  const state = {
+    settings: s, feedCount: feedCount, photoCount: photoCount, photoFolderUrl: photoFolderUrl, done: done,
+    seen: { '1': Number(SP.getProperty('SEEN_1')) || 0, '2': Number(SP.getProperty('SEEN_2')) || 0 }
+  };
+  // Only rewrite the file when something changed, or every 10 minutes so the dashboard knows this timer is running.
+  const body = JSON.stringify(state);
+  const hash = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, body));
+  const last = Number(SP.getProperty('DASH_STATE_AT')) || 0;
+  if (!changed && hash === SP.getProperty('DASH_STATE_HASH') && Date.now() - last < 10 * 60000) return;
+  state.checkedAt = Date.now();
+  const text = JSON.stringify(state);
+  const found = folder.searchFiles("title = '" + STATE_FILE + "' and trashed = false");
+  if (found.hasNext()) found.next().setContent(text);
+  else folder.createFile(STATE_FILE, text, 'application/json');
+  SP.setProperty('DASH_STATE_HASH', hash);
+  SP.setProperty('DASH_STATE_AT', String(Date.now()));
+}
+
