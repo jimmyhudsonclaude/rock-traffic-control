@@ -20,6 +20,13 @@ The two office TVs that show The Rock's calendar. This replaces Mango Display ($
 - Weather comes from Open-Meteo (free, no account).
 - Multi-day events show as one stretched bar. Events lasting 2+ weeks move to the "Ongoing" strip. Packed days slowly scroll.
 
+## On the Rock Admin Dashboard (Office TVs tab)
+The whole settings page also lives in the dashboard's **Office TVs** tab. Differences: the previews are still pictures (one per theme, plus Sunday and slideshow), feed links and TV links stay on this settings page only, and each change takes about a minute.
+- How it talks to the TVs: the dashboard drops a small `rtc-req-...json` file in the "Rock Traffic Control" Drive folder. The script checks every minute (`dashboardSync`), makes the change, and writes `rtc-state.json` back.
+- One-time setup: paste the newest `apps-script/Code.gs`, Deploy > Manage deployments > edit > New version, then run `setup()` once from the editor and approve.
+- After changing `settings.html`, `settings.js`, `common.js` or `themes.js`: run `python3 dashboard/build.py` and have Sam publish `dashboard/out/` to the dashboard. New themes need new thumbnails too.
+- If the tab says the script hasn't checked in: open the script, Triggers (clock icon), and make sure `dashboardSync` runs every minute. Running `setup()` again fixes it.
+
 ## Files
 | File | What it is |
 |---|---|
