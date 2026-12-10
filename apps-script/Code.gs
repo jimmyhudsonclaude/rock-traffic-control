@@ -63,7 +63,9 @@ function doGet(e) {
     if (!role) return json_({ error: 'not-authorized' });
     if (p.action === 'display') {
       if (p.screen === '1' || p.screen === '2') SP.setProperty('SEEN_' + p.screen, String(Date.now()));
-      return json_(getDisplay_());
+      const d = getDisplay_();
+      d.settings = withLive_(d.settings || {});
+      return json_(d);
     }
     if (p.action === 'banner') return json_({ dataUrl: getBanner_() });
     if (p.action === 'photos') return json_({ photos: listPhotos_() });
@@ -71,7 +73,7 @@ function doGet(e) {
     if (p.action === 'admin') {
       if (role !== 'admin') return json_({ error: 'not-authorized' });
       const folder = slideshowFolder_();
-      return json_({ settings: getSettings_(), viewKey: SP.getProperty('VIEW_KEY'), shortKey: shortKey_(),
+      return json_({ settings: withLive_(getSettings_()), viewKey: SP.getProperty('VIEW_KEY'), shortKey: shortKey_(),
         photoFolderUrl: folder.getUrl(), photoCount: listPhotos_().length,
         seen: { '1': Number(SP.getProperty('SEEN_1')) || 0, '2': Number(SP.getProperty('SEEN_2')) || 0 } });
     }
@@ -112,7 +114,57 @@ function saveSettings_(incoming) {
   const current = getSettings_();
   const s = incoming || {};
   s.bannerVersion = current.bannerVersion || 0; // only the banner buttons change this
-  return putSettings_(s);
+  if (Number(s.liveSetAt || 0) > Number(current.liveSetAt || 0)) writeLiveNote_(s); // LIVE switch used on the settings page
+  return withLive_(putSettings_(s));
+}
+
+// ---------- LIVE switch from the Rock Admin Dashboard ----------
+// The dashboard can't call this script, so it saves a small Drive file named rtc-live.json:
+// {"mode": "calendar" | "slides" | "", "until": <ms>, "setAt": <ms>}.
+// Whichever was picked last (dashboard or settings page) wins.
+const LIVE_FILE = 'rtc-live.json';
+
+function liveFile_() {
+  const files = bannerFolder_().searchFiles("title = '" + LIVE_FILE + "' and trashed = false"); // the "Rock Traffic Control" folder
+  let newest = null;
+  while (files.hasNext()) {
+    const f = files.next();
+    if (!newest || f.getLastUpdated() > newest.getLastUpdated()) newest = f;
+  }
+  return newest;
+}
+
+function liveNote_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('live-note');
+  if (hit) return JSON.parse(hit);
+  let note = {};
+  try {
+    const f = liveFile_();
+    if (f) note = JSON.parse(f.getBlob().getDataAsString() || '{}') || {};
+  } catch (e) { /* unreadable: ignore it */ }
+  cache.put('live-note', JSON.stringify(note), 60);
+  return note;
+}
+
+function withLive_(s) {
+  const n = liveNote_();
+  if (Number(n.setAt || 0) > Number(s.liveSetAt || 0)) {
+    s.liveMode = n.mode === 'calendar' || n.mode === 'slides' ? n.mode : '';
+    s.liveUntil = Number(n.until) || 0;
+    s.liveSetAt = Number(n.setAt);
+  }
+  return s;
+}
+
+// Keep the dashboard's file in step when the switch is used on the settings page.
+function writeLiveNote_(s) {
+  const note = { mode: s.liveMode || '', until: Number(s.liveUntil) || 0, setAt: Number(s.liveSetAt) || 0, source: 'settings' };
+  try {
+    const f = liveFile_();
+    if (f) f.setContent(JSON.stringify(note));
+  } catch (e) { /* the dashboard will still show its own last choice */ }
+  CacheService.getScriptCache().put('live-note', JSON.stringify(note), 60);
 }
 
 // ---------- banner image (kept in a Drive folder) ----------

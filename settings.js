@@ -360,11 +360,12 @@
       const saved = JSON.parse(savedJson);
       saved.liveMode = v || '';
       saved.liveUntil = v ? Date.now() + LIVE_HOURS * 3600000 : 0;
+      saved.liveSetAt = Date.now();
       delete saved.calendarUntil; // older version of this switch
       const r = await RTC.post({ action: 'saveSettings', settings: saved });
       const fresh = RTC.withDefaults(r.settings);
       savedJson = JSON.stringify(fresh);
-      s.liveMode = fresh.liveMode; s.liveUntil = fresh.liveUntil; delete s.calendarUntil; // keep any unsaved edits as they are
+      s.liveMode = fresh.liveMode; s.liveUntil = fresh.liveUntil; s.liveSetAt = fresh.liveSetAt; delete s.calendarUntil; // keep any unsaved edits as they are
       changed();
       showLive('The TVs switch within 5 minutes.');
     } catch (e) {
