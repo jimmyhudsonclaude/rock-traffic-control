@@ -28,7 +28,7 @@
     savedJson = JSON.stringify(s);
     setupPreviews();
     renderAll();
-    showCalHold();
+    showLive();
     if (RTC.MOCK) setStatus('Preview mode: changes are saved in this browser only', '');
   }
 
@@ -338,40 +338,42 @@
   // ---------- wire up buttons ----------
   $('refresh-tvs').onclick = refreshTvs;
 
-  // ---------- show calendar now (outside the normal hours, for a while) ----------
-  function showCalHold() {
-    if (!savedJson) return;
-    const until = Number(JSON.parse(savedJson).calendarUntil || 0);
-    const on = until > Date.now();
-    $('cal-hold-end').style.display = on ? '' : 'none';
-    $('cal-hold-msg').textContent = on
-      ? 'Calendar showing until ' + new Date(until).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ', then back to the normal schedule.'
-      : 'Shows the week view outside normal hours, then goes back on its own.';
+  // ---------- LIVE: put both TVs on the calendar or slideshow for an hour, then back to the normal schedule ----------
+  const LIVE_HOURS = 1;
+  function liveNow() {
+    const saved = savedJson ? JSON.parse(savedJson) : {};
+    return Number(saved.liveUntil || 0) > Date.now() ? saved.liveMode || '' : '';
   }
-  async function setCalHold(until, label) {
-    const btns = document.querySelectorAll('.cal-hold, #cal-hold-end');
+  function showLive(note) {
+    if (!savedJson) return;
+    const m = liveNow();
+    seg('live-mode', m, pickLive);
+    const until = Number(JSON.parse(savedJson).liveUntil || 0);
+    const t = new Date(until).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    $('live-msg').textContent = (m ? (m === 'calendar' ? 'Calendar' : 'Slideshow') + ' until ' + t + ', then back to the normal schedule.' : 'TVs follow the normal schedule.') + (note ? ' ' + note : '');
+  }
+  async function pickLive(v) {
+    const btns = document.querySelectorAll('#live-mode button');
     btns.forEach((b) => { b.disabled = true; });
-    $('cal-hold-msg').textContent = 'Sending…';
+    $('live-msg').textContent = 'Sending…';
     try {
       const saved = JSON.parse(savedJson);
-      saved.calendarUntil = until;
+      saved.liveMode = v || '';
+      saved.liveUntil = v ? Date.now() + LIVE_HOURS * 3600000 : 0;
+      delete saved.calendarUntil; // older version of this switch
       const r = await RTC.post({ action: 'saveSettings', settings: saved });
       const fresh = RTC.withDefaults(r.settings);
       savedJson = JSON.stringify(fresh);
-      s.calendarUntil = fresh.calendarUntil; // keep any unsaved edits as they are
+      s.liveMode = fresh.liveMode; s.liveUntil = fresh.liveUntil; delete s.calendarUntil; // keep any unsaved edits as they are
       changed();
-      showCalHold();
-      $('cal-hold-msg').textContent += ' ' + label;
+      showLive('The TVs switch within 5 minutes.');
     } catch (e) {
-      $('cal-hold-msg').textContent = 'Could not send: ' + e.message;
+      showLive();
+      $('live-msg').textContent = 'Could not send: ' + e.message;
     }
     btns.forEach((b) => { b.disabled = false; });
   }
-  document.querySelectorAll('.cal-hold').forEach((b) => {
-    b.onclick = () => setCalHold(Date.now() + Number(b.dataset.hours) * 3600000, 'The TVs switch within 5 minutes.');
-  });
-  $('cal-hold-end').onclick = () => setCalHold(0, 'The TVs go back within 5 minutes.');
-  setInterval(showCalHold, 60000);
+  setInterval(() => showLive(), 60000);
   $('hidden-add').onclick = addHidden;
   $('hidden-new').onkeydown = (e) => { if (e.key === 'Enter') addHidden(); };
   $('rule-add').onclick = () => { s.colorRules.push({ word: '', color: 'teal' }); renderRules(); const ins = $('rules').querySelectorAll('input'); ins[ins.length - 1].focus(); };
