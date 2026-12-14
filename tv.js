@@ -39,9 +39,15 @@
     return `--c:${hex};--c18:${a(0.18)};--c22:${a(0.22)};--c45:${a(0.45)};--c55:${a(0.55)}`;
   }
 
+  let lastSig = '';
   async function loadData() {
     try {
       const d = await RTC.get(FROM_APP && !PREVIEW ? 'display&screen=' + SCREEN : 'display');
+      // Checked every minute so a LIVE switch (dashboard, settings page, or a text to Sam) shows fast.
+      // Only redraw when something actually changed, so scrolling days don't restart every minute.
+      const sig = JSON.stringify([d.events, d.sunday, d.settings, d.bannerUrl]);
+      if (sig === lastSig) { checkRefreshRequest(d.settings || {}); updateMode(); return; }
+      lastSig = sig;
       raw = d.events || [];
       sunday = d.sunday || null;
       if (!overridden) settings = RTC.withDefaults(d.settings);
@@ -683,7 +689,7 @@
   loadWeather();
   setInterval(tick, 15000);
   setInterval(updateMode, 30000);
-  setInterval(loadData, 5 * 60000);
+  setInterval(loadData, 60000);
   checkForNewCode();
   setInterval(checkForNewCode, 5 * 60000);
   setInterval(loadWeather, 30 * 60000);

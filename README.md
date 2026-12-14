@@ -86,3 +86,7 @@ The script reads Planning Center Services with a Personal Access Token that belo
 - **Install on a stick:** turn on ADB debugging on the stick (Settings, My Fire TV, Developer options), find its IP address (Settings, My Fire TV, About, Network), then run `./android/install.sh <IP>` and choose Allow on the TV.
 - **If the TV link ever changes** (new keys), update `android/tv.key`, rebuild, and reinstall on both sticks.
 - **Fixing problems:** if the calendar doesn't come back after a power outage, open Rock Traffic Control from Your Apps once. If it still won't reopen by itself, rerun the install script.
+
+
+## Faster switching (Dec 14, 2026)
+The TVs now check for changes every minute (they only redraw when something changed). A Live switch from the dashboard, the settings page, or a text to Sam ("show me the calendars on the TVs") shows up within a minute or two.
