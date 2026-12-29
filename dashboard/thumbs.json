@@ -1,6 +1,8 @@
 {
  "christmas-village-1": "922aa1fb368817c0a076bf5265a37ecd",
  "christmas-village-2": "4894ad03bb173aeac027a73cccacd8d4",
+ "clockmakers-workshop-1": "abc32c645f77b6ece89bc710aa95e2b8",
+ "clockmakers-workshop-2": "198ad6b0e427587d06bb33de537fa5ec",
  "deep-sea-station-1": "13a81797bde5dd878deb04b633ab49a1",
  "deep-sea-station-2": "15ad592c2fea461567d12a650be50456",
  "dinosaur-dig-1": "82d33704589285660f7e456348416f23",
@@ -9,6 +11,10 @@
  "firefly-camp-2": "8dd8d6972dc858e1e88c62921a81d486",
  "forest-village-1": "e899b92320f50d788e753cd9767d33ea",
  "forest-village-2": "aec31696944197e0b23e304cb7b99be3",
+ "grand-railway-1": "0d49cac85146b7a87a184fa8587c4886",
+ "grand-railway-2": "53354b2db78013d23b82b8b8a55fca8d",
+ "great-aquarium-1": "925b3ee3b1dfe1411cfecd7ec8d3b81f",
+ "great-aquarium-2": "53e203e2936a3a01e4dff6280ab19446",
  "lazy-beach-1": "4bfdb04833f2e162e15b646ba696c557",
  "lazy-beach-2": "5abf0c9743131cc1aa7777d6153cfd7f",
  "midnight-arcade-1": "9c5d4ac362e9efe09e62ca314a07601d",
@@ -25,8 +31,12 @@
  "rainy-bookshop-2": "b1cced0b6f46afe6af081854d18ad2e6",
  "retro-airfield-1": "67cdc6a517c4c2db53f3ce7a949caf1a",
  "retro-airfield-2": "ce52a2007ff00bd06ceb9e0a5e4bb351",
+ "saturday-morning-cartoons-1": "48c50a934261d0649ea9060fc530abcd",
+ "saturday-morning-cartoons-2": "88fd7ffd2ef2c3e1209f55aacba20161",
  "slides-1": "4ad6dfa78db5ad7e1016037c91a8fd75",
  "slides-2": "176a6fcb033c5e45f85e4a819c861940",
  "sunday-1": "60a044faba1d046fb0075a45bfbee091",
- "sunday-2": "1fda21834a78f2d72550bf70c844b48e"
+ "sunday-2": "1fda21834a78f2d72550bf70c844b48e",
+ "wild-west-1": "e9959d20a566a2a380ceb0d38e6df923",
+ "wild-west-2": "3595ee6d329028a9a4a94019ab5943cd"
 }

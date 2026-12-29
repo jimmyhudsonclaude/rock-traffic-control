@@ -64,6 +64,26 @@ window.RTC_THEMES = {
     {
       id: 'christmas-village', name: 'Christmas Village', about: 'Snowy village at blue hour with a town-square tree. Snow on a few dates, Christmas Day marked, snow showers, and Samwise throws snowballs.',
       css: 'themes/christmas-village/theme.css', js: 'themes/christmas-village/theme.js', sundays: false
+    },
+    {
+      id: 'grand-railway', name: 'The Grand Railway', about: 'Mountain railway with a steam train and station. Conductor Samwise blows a whistle and a little engine rolls by.',
+      css: 'themes/grand-railway/theme.css', js: 'themes/grand-railway/theme.js', sundays: false
+    },
+    {
+      id: 'great-aquarium', name: 'The Great Aquarium', about: 'Coral reef with a whale shark, sea turtles, and an octopus. Samwise wears a brass diving helmet and opens a treasure chest.',
+      css: 'themes/great-aquarium/theme.css', js: 'themes/great-aquarium/theme.js', sundays: false
+    },
+    {
+      id: 'clockmakers-workshop', name: 'The Clockmaker’s Workshop', about: 'Brass gears and a giant clock face. Samwise turns a wrench and sets a gear spinning.',
+      css: 'themes/clockmakers-workshop/theme.css', js: 'themes/clockmakers-workshop/theme.js', sundays: false
+    },
+    {
+      id: 'saturday-morning-cartoons', name: 'Saturday Morning Cartoons', about: 'Retro living room with a big TV and a bowl of cereal. Samwise wears striped pajamas and takes a gaming break.',
+      css: 'themes/saturday-morning-cartoons/theme.css', js: 'themes/saturday-morning-cartoons/theme.js', sundays: false
+    },
+    {
+      id: 'wild-west', name: 'The Wild West', about: 'Frontier town at sunset. Samwise rides a pony as a tumbleweed rolls past.',
+      css: 'themes/wild-west/theme.css', js: 'themes/wild-west/theme.js', sundays: false
     }
   ],
   // Theme scripts register here: hooks[id] = { afterRender(ctx), stop() }
