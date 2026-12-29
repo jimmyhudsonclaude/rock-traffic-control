@@ -1,0 +1,191 @@
+/* The Clockmaker’s Workshop overlays the stock Rock Traffic Control TV pages. */
+body.theme-clockmakers-workshop {
+  --text: #fff8e1;
+  --muted: #e9ecd7;
+  --accent: #ffc974;
+  --panel: #342338ed;
+  --panel-today: #604037ed;
+  --line: #dbdfac78;
+  --tile: #34233891;
+  --event: #342338eb;
+  --event-faint: #342338da;
+  --accent-ink: #342338;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #28434c;
+  background-image:
+    linear-gradient(90deg, #1c2e3b45, transparent 60%, #1c2e3b45),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-clockmakers-workshop.screen-2 { background-position: center, center bottom; }
+body.theme-clockmakers-workshop #app { gap: .6rem; image-rendering: auto; }
+body.theme-clockmakers-workshop :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-clockmakers-workshop .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-clockmakers-workshop .brand { height: auto; }
+body.theme-clockmakers-workshop .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-clockmakers-workshop .title i { display: none; }
+body.theme-clockmakers-workshop .title span { background: none; color: var(--text); }
+body.theme-clockmakers-workshop .title b { color: var(--accent); }
+body.theme-clockmakers-workshop .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-clockmakers-workshop .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-clockmakers-workshop .wx { gap: 1rem; }
+body.theme-clockmakers-workshop .wx .n { font-size: .92rem; }
+body.theme-clockmakers-workshop .wx i { color: var(--accent); }
+body.theme-clockmakers-workshop .wx i.cool { color: var(--muted); }
+body.theme-clockmakers-workshop .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-clockmakers-workshop .range-title { font-size: 2.5rem; }
+body.theme-clockmakers-workshop .range-title span { font-size: 1.35rem; }
+body.theme-clockmakers-workshop .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-clockmakers-workshop .strip .lbl,
+body.theme-clockmakers-workshop .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-clockmakers-workshop .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-clockmakers-workshop .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-clockmakers-workshop .cell.other-month { background: var(--panel); }
+body.theme-clockmakers-workshop .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-clockmakers-workshop .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-clockmakers-workshop .dh .num { font-weight: 800; }
+body.theme-clockmakers-workshop .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-clockmakers-workshop .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-clockmakers-workshop :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-clockmakers-workshop .ev .n { font-weight: 650; }
+body.theme-clockmakers-workshop .ev .t { color: var(--muted); }
+body.theme-clockmakers-workshop .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-clockmakers-workshop :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-clockmakers-workshop .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-clockmakers-workshop .bar.faint { opacity: .68; }
+body.theme-clockmakers-workshop :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-clockmakers-workshop .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-clockmakers-workshop .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-clockmakers-workshop .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-clockmakers-workshop .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-clockmakers-workshop .empty { color: var(--muted); }
+body.theme-clockmakers-workshop .upnext { background: var(--event); border-color: var(--line); }
+body.theme-clockmakers-workshop .upnext.soon { background: #544934e6; border-color: #f6ca6c; }
+body.theme-clockmakers-workshop .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-clockmakers-workshop .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-clockmakers-workshop .values .lbl { color: var(--text); }
+body.theme-clockmakers-workshop .values .txt { color: var(--accent); }
+body.theme-clockmakers-workshop #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-clockmakers-workshop .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-clockmakers-workshop .rtc-adventure-runner[hidden] { display: none; }
+body.theme-clockmakers-workshop.slides-on .rtc-adventure-runner { display: none; }
+body.theme-clockmakers-workshop .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-clockmakers-workshop .rtc-adventure-runner.run img { animation: clockmakers-workshop-step .29s steps(1, end) infinite; }
+body.theme-clockmakers-workshop .rtc-adventure-runner.arrive img { animation: clockmakers-workshop-hop .48s steps(5, end) both; }
+body.theme-clockmakers-workshop .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-clockmakers-workshop .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-clockmakers-workshop :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-clockmakers-workshop .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: clockmakers-workshop-highlight 1.85s ease-out both;
+}
+body.theme-clockmakers-workshop.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes clockmakers-workshop-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes clockmakers-workshop-hop { 35% { transform: translateY(-14%); } }
+@keyframes clockmakers-workshop-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-clockmakers-workshop .rtc-adventure-runner { display: none; }
+  body.theme-clockmakers-workshop .rtc-adventure-runner img,
+  body.theme-clockmakers-workshop .rtc-adventure-effect,
+  body.theme-clockmakers-workshop .rtc-adventure-effect::before,
+  body.theme-clockmakers-workshop .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-clockmakers-workshop .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-clockmakers-workshop .rtc-adventure-runner {width:4.45vw;height:4.45vw;filter:drop-shadow(0 .1vw .08vw #160c20a8)}
+body.theme-clockmakers-workshop .rtc-adventure-effect {display:block;position:absolute;inset:0}
+body.theme-clockmakers-workshop .rtc-adventure-runner svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+body.theme-clockmakers-workshop .rtc-adventure-runner :is(.cross,.at) {display:none}
+body.theme-clockmakers-workshop .arrive :is(.cross,.at) {display:block}
+body.theme-clockmakers-workshop .rtc-adventure-runner .cross {width:2.6vw;height:1.6vw;top:auto;bottom:0}
+body.theme-clockmakers-workshop .rtc-adventure-runner .weed {width:1.65vw}
+body.theme-clockmakers-workshop .run .rtc-adventure-costume {animation:clockmakers-workshop-bob .32s steps(2) infinite}
+body.theme-clockmakers-workshop .run img {animation:none}
+body.theme-clockmakers-workshop .arrive img {animation:none}
+body.theme-clockmakers-workshop .arrive .turn {transform-box:fill-box;transform-origin:center;animation:clockmakers-workshop-roll 2s linear infinite}
+body.theme-clockmakers-workshop .arrive .tool {transform-origin:17px 17px;animation:clockmakers-workshop-fix .65s steps(5) infinite alternate}
+body.theme-clockmakers-workshop .arrive .rise {animation:clockmakers-workshop-up 1.25s linear infinite}
+body.theme-clockmakers-workshop .arrive .lid {transform-origin:18px 18px;animation:clockmakers-workshop-open .6s steps(6) forwards}
+body.theme-clockmakers-workshop .arrive .break {animation:clockmakers-workshop-swap 2.6s steps(1) both}
+body.theme-clockmakers-workshop .arrive .bowl {animation:clockmakers-workshop-swap 2.6s steps(1) reverse both}
+body.theme-clockmakers-workshop .arrive:has(.break) .rtc-adventure-costume {animation:clockmakers-workshop-sit 2.6s steps(1) both}
+body.theme-clockmakers-workshop .rtc-adventure-costume:has(.pony) img {transform:translateY(-10%);clip-path:inset(0 0 30% 0)}
+body.theme-clockmakers-workshop .run .leg {transform-origin:17px 19px;animation:clockmakers-workshop-fix .17s steps(3) infinite alternate}
+@keyframes clockmakers-workshop-bob {50%{translate:0 -6%}}
+@keyframes clockmakers-workshop-roll {to{transform:rotate(360deg)}}
+@keyframes clockmakers-workshop-fix {from{transform:rotate(-16deg)}to{transform:rotate(21deg)}}
+@keyframes clockmakers-workshop-up {from{opacity:0}30%{opacity:1}to{opacity:0;transform:translate(2px,-9px)}}
+@keyframes clockmakers-workshop-open {to{transform:rotate(-65deg)}}
+@keyframes clockmakers-workshop-swap {0%{opacity:0}50%,100%{opacity:1}}
+@keyframes clockmakers-workshop-sit {50%,100%{translate:0 11%;clip-path:inset(-20% -30% 11% -30%)}}

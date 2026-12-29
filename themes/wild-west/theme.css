@@ -1,0 +1,191 @@
+/* The Wild West overlays the stock Rock Traffic Control TV pages. */
+body.theme-wild-west {
+  --text: #fff8e1;
+  --muted: #e9ecd7;
+  --accent: #ffdb84;
+  --panel: #40212bed;
+  --panel-today: #79412bed;
+  --line: #dbdfac78;
+  --tile: #40212b91;
+  --event: #40212beb;
+  --event-faint: #40212bda;
+  --accent-ink: #40212b;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #28434c;
+  background-image:
+    linear-gradient(90deg, #1c2e3b45, transparent 60%, #1c2e3b45),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-wild-west.screen-2 { background-position: center, center bottom; }
+body.theme-wild-west #app { gap: .6rem; image-rendering: auto; }
+body.theme-wild-west :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-wild-west .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-wild-west .brand { height: auto; }
+body.theme-wild-west .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-wild-west .title i { display: none; }
+body.theme-wild-west .title span { background: none; color: var(--text); }
+body.theme-wild-west .title b { color: var(--accent); }
+body.theme-wild-west .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-wild-west .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-wild-west .wx { gap: 1rem; }
+body.theme-wild-west .wx .n { font-size: .92rem; }
+body.theme-wild-west .wx i { color: var(--accent); }
+body.theme-wild-west .wx i.cool { color: var(--muted); }
+body.theme-wild-west .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-wild-west .range-title { font-size: 2.5rem; }
+body.theme-wild-west .range-title span { font-size: 1.35rem; }
+body.theme-wild-west .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-wild-west .strip .lbl,
+body.theme-wild-west .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-wild-west .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-wild-west .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-wild-west .cell.other-month { background: var(--panel); }
+body.theme-wild-west .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-wild-west .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-wild-west .dh .num { font-weight: 800; }
+body.theme-wild-west .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-wild-west .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-wild-west :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-wild-west .ev .n { font-weight: 650; }
+body.theme-wild-west .ev .t { color: var(--muted); }
+body.theme-wild-west .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-wild-west :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-wild-west .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-wild-west .bar.faint { opacity: .68; }
+body.theme-wild-west :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-wild-west .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-wild-west .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-wild-west .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-wild-west .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-wild-west .empty { color: var(--muted); }
+body.theme-wild-west .upnext { background: var(--event); border-color: var(--line); }
+body.theme-wild-west .upnext.soon { background: #544934e6; border-color: #f6ca6c; }
+body.theme-wild-west .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-wild-west .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-wild-west .values .lbl { color: var(--text); }
+body.theme-wild-west .values .txt { color: var(--accent); }
+body.theme-wild-west #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-wild-west .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-wild-west .rtc-adventure-runner[hidden] { display: none; }
+body.theme-wild-west.slides-on .rtc-adventure-runner { display: none; }
+body.theme-wild-west .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-wild-west .rtc-adventure-runner.run img { animation: wild-west-step .29s steps(1, end) infinite; }
+body.theme-wild-west .rtc-adventure-runner.arrive img { animation: wild-west-hop .48s steps(5, end) both; }
+body.theme-wild-west .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-wild-west .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-wild-west :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-wild-west .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: wild-west-highlight 1.85s ease-out both;
+}
+body.theme-wild-west.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes wild-west-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes wild-west-hop { 35% { transform: translateY(-14%); } }
+@keyframes wild-west-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-wild-west .rtc-adventure-runner { display: none; }
+  body.theme-wild-west .rtc-adventure-runner img,
+  body.theme-wild-west .rtc-adventure-effect,
+  body.theme-wild-west .rtc-adventure-effect::before,
+  body.theme-wild-west .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-wild-west .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-wild-west .rtc-adventure-runner {width:4.45vw;height:4.45vw;filter:drop-shadow(0 .1vw .08vw #160c20a8)}
+body.theme-wild-west .rtc-adventure-effect {display:block;position:absolute;inset:0}
+body.theme-wild-west .rtc-adventure-runner svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+body.theme-wild-west .rtc-adventure-runner :is(.cross,.at) {display:none}
+body.theme-wild-west .arrive :is(.cross,.at) {display:block}
+body.theme-wild-west .rtc-adventure-runner .cross {width:2.6vw;height:1.6vw;top:auto;bottom:0}
+body.theme-wild-west .rtc-adventure-runner .weed {width:1.65vw}
+body.theme-wild-west .run .rtc-adventure-costume {animation:wild-west-bob .32s steps(2) infinite}
+body.theme-wild-west .run img {animation:none}
+body.theme-wild-west .arrive img {animation:none}
+body.theme-wild-west .arrive .turn {transform-box:fill-box;transform-origin:center;animation:wild-west-roll 2s linear infinite}
+body.theme-wild-west .arrive .tool {transform-origin:17px 17px;animation:wild-west-fix .65s steps(5) infinite alternate}
+body.theme-wild-west .arrive .rise {animation:wild-west-up 1.25s linear infinite}
+body.theme-wild-west .arrive .lid {transform-origin:18px 18px;animation:wild-west-open .6s steps(6) forwards}
+body.theme-wild-west .arrive .break {animation:wild-west-swap 2.6s steps(1) both}
+body.theme-wild-west .arrive .bowl {animation:wild-west-swap 2.6s steps(1) reverse both}
+body.theme-wild-west .arrive:has(.break) .rtc-adventure-costume {animation:wild-west-sit 2.6s steps(1) both}
+body.theme-wild-west .rtc-adventure-costume:has(.pony) img {transform:translateY(-10%);clip-path:inset(0 0 30% 0)}
+body.theme-wild-west .run .leg {transform-origin:17px 19px;animation:wild-west-fix .17s steps(3) infinite alternate}
+@keyframes wild-west-bob {50%{translate:0 -6%}}
+@keyframes wild-west-roll {to{transform:rotate(360deg)}}
+@keyframes wild-west-fix {from{transform:rotate(-16deg)}to{transform:rotate(21deg)}}
+@keyframes wild-west-up {from{opacity:0}30%{opacity:1}to{opacity:0;transform:translate(2px,-9px)}}
+@keyframes wild-west-open {to{transform:rotate(-65deg)}}
+@keyframes wild-west-swap {0%{opacity:0}50%,100%{opacity:1}}
+@keyframes wild-west-sit {50%,100%{translate:0 11%;clip-path:inset(-20% -30% 11% -30%)}}

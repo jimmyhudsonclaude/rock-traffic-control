@@ -1,0 +1,191 @@
+/* Saturday Morning Cartoons overlays the stock Rock Traffic Control TV pages. */
+body.theme-saturday-morning-cartoons {
+  --text: #fff8e1;
+  --muted: #e9ecd7;
+  --accent: #ffbd78;
+  --panel: #352348ed;
+  --panel-today: #653552ed;
+  --line: #dbdfac78;
+  --tile: #35234891;
+  --event: #352348eb;
+  --event-faint: #352348da;
+  --accent-ink: #352348;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #28434c;
+  background-image:
+    linear-gradient(90deg, #1c2e3b45, transparent 60%, #1c2e3b45),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-saturday-morning-cartoons.screen-2 { background-position: center, center bottom; }
+body.theme-saturday-morning-cartoons #app { gap: .6rem; image-rendering: auto; }
+body.theme-saturday-morning-cartoons :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-saturday-morning-cartoons .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-saturday-morning-cartoons .brand { height: auto; }
+body.theme-saturday-morning-cartoons .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-saturday-morning-cartoons .title i { display: none; }
+body.theme-saturday-morning-cartoons .title span { background: none; color: var(--text); }
+body.theme-saturday-morning-cartoons .title b { color: var(--accent); }
+body.theme-saturday-morning-cartoons .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-saturday-morning-cartoons .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-saturday-morning-cartoons .wx { gap: 1rem; }
+body.theme-saturday-morning-cartoons .wx .n { font-size: .92rem; }
+body.theme-saturday-morning-cartoons .wx i { color: var(--accent); }
+body.theme-saturday-morning-cartoons .wx i.cool { color: var(--muted); }
+body.theme-saturday-morning-cartoons .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-saturday-morning-cartoons .range-title { font-size: 2.5rem; }
+body.theme-saturday-morning-cartoons .range-title span { font-size: 1.35rem; }
+body.theme-saturday-morning-cartoons .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-saturday-morning-cartoons .strip .lbl,
+body.theme-saturday-morning-cartoons .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-saturday-morning-cartoons .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-saturday-morning-cartoons .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-saturday-morning-cartoons .cell.other-month { background: var(--panel); }
+body.theme-saturday-morning-cartoons .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-saturday-morning-cartoons .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-saturday-morning-cartoons .dh .num { font-weight: 800; }
+body.theme-saturday-morning-cartoons .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-saturday-morning-cartoons .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-saturday-morning-cartoons :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-saturday-morning-cartoons .ev .n { font-weight: 650; }
+body.theme-saturday-morning-cartoons .ev .t { color: var(--muted); }
+body.theme-saturday-morning-cartoons .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-saturday-morning-cartoons :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-saturday-morning-cartoons .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-saturday-morning-cartoons .bar.faint { opacity: .68; }
+body.theme-saturday-morning-cartoons :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-saturday-morning-cartoons .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-saturday-morning-cartoons .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-saturday-morning-cartoons .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-saturday-morning-cartoons .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-saturday-morning-cartoons .empty { color: var(--muted); }
+body.theme-saturday-morning-cartoons .upnext { background: var(--event); border-color: var(--line); }
+body.theme-saturday-morning-cartoons .upnext.soon { background: #544934e6; border-color: #f6ca6c; }
+body.theme-saturday-morning-cartoons .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-saturday-morning-cartoons .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-saturday-morning-cartoons .values .lbl { color: var(--text); }
+body.theme-saturday-morning-cartoons .values .txt { color: var(--accent); }
+body.theme-saturday-morning-cartoons #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-saturday-morning-cartoons .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-saturday-morning-cartoons .rtc-adventure-runner[hidden] { display: none; }
+body.theme-saturday-morning-cartoons.slides-on .rtc-adventure-runner { display: none; }
+body.theme-saturday-morning-cartoons .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-saturday-morning-cartoons .rtc-adventure-runner.run img { animation: saturday-morning-cartoons-step .29s steps(1, end) infinite; }
+body.theme-saturday-morning-cartoons .rtc-adventure-runner.arrive img { animation: saturday-morning-cartoons-hop .48s steps(5, end) both; }
+body.theme-saturday-morning-cartoons .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-saturday-morning-cartoons .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-saturday-morning-cartoons :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-saturday-morning-cartoons .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: saturday-morning-cartoons-highlight 1.85s ease-out both;
+}
+body.theme-saturday-morning-cartoons.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes saturday-morning-cartoons-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes saturday-morning-cartoons-hop { 35% { transform: translateY(-14%); } }
+@keyframes saturday-morning-cartoons-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-saturday-morning-cartoons .rtc-adventure-runner { display: none; }
+  body.theme-saturday-morning-cartoons .rtc-adventure-runner img,
+  body.theme-saturday-morning-cartoons .rtc-adventure-effect,
+  body.theme-saturday-morning-cartoons .rtc-adventure-effect::before,
+  body.theme-saturday-morning-cartoons .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-saturday-morning-cartoons .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-saturday-morning-cartoons .rtc-adventure-runner {width:4.45vw;height:4.45vw;filter:drop-shadow(0 .1vw .08vw #160c20a8)}
+body.theme-saturday-morning-cartoons .rtc-adventure-effect {display:block;position:absolute;inset:0}
+body.theme-saturday-morning-cartoons .rtc-adventure-runner svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+body.theme-saturday-morning-cartoons .rtc-adventure-runner :is(.cross,.at) {display:none}
+body.theme-saturday-morning-cartoons .arrive :is(.cross,.at) {display:block}
+body.theme-saturday-morning-cartoons .rtc-adventure-runner .cross {width:2.6vw;height:1.6vw;top:auto;bottom:0}
+body.theme-saturday-morning-cartoons .rtc-adventure-runner .weed {width:1.65vw}
+body.theme-saturday-morning-cartoons .run .rtc-adventure-costume {animation:saturday-morning-cartoons-bob .32s steps(2) infinite}
+body.theme-saturday-morning-cartoons .run img {animation:none}
+body.theme-saturday-morning-cartoons .arrive img {animation:none}
+body.theme-saturday-morning-cartoons .arrive .turn {transform-box:fill-box;transform-origin:center;animation:saturday-morning-cartoons-roll 2s linear infinite}
+body.theme-saturday-morning-cartoons .arrive .tool {transform-origin:17px 17px;animation:saturday-morning-cartoons-fix .65s steps(5) infinite alternate}
+body.theme-saturday-morning-cartoons .arrive .rise {animation:saturday-morning-cartoons-up 1.25s linear infinite}
+body.theme-saturday-morning-cartoons .arrive .lid {transform-origin:18px 18px;animation:saturday-morning-cartoons-open .6s steps(6) forwards}
+body.theme-saturday-morning-cartoons .arrive .break {animation:saturday-morning-cartoons-swap 2.6s steps(1) both}
+body.theme-saturday-morning-cartoons .arrive .bowl {animation:saturday-morning-cartoons-swap 2.6s steps(1) reverse both}
+body.theme-saturday-morning-cartoons .arrive:has(.break) .rtc-adventure-costume {animation:saturday-morning-cartoons-sit 2.6s steps(1) both}
+body.theme-saturday-morning-cartoons .rtc-adventure-costume:has(.pony) img {transform:translateY(-10%);clip-path:inset(0 0 30% 0)}
+body.theme-saturday-morning-cartoons .run .leg {transform-origin:17px 19px;animation:saturday-morning-cartoons-fix .17s steps(3) infinite alternate}
+@keyframes saturday-morning-cartoons-bob {50%{translate:0 -6%}}
+@keyframes saturday-morning-cartoons-roll {to{transform:rotate(360deg)}}
+@keyframes saturday-morning-cartoons-fix {from{transform:rotate(-16deg)}to{transform:rotate(21deg)}}
+@keyframes saturday-morning-cartoons-up {from{opacity:0}30%{opacity:1}to{opacity:0;transform:translate(2px,-9px)}}
+@keyframes saturday-morning-cartoons-open {to{transform:rotate(-65deg)}}
+@keyframes saturday-morning-cartoons-swap {0%{opacity:0}50%,100%{opacity:1}}
+@keyframes saturday-morning-cartoons-sit {50%,100%{translate:0 11%;clip-path:inset(-20% -30% 11% -30%)}}

@@ -1,0 +1,191 @@
+/* The Great Aquarium overlays the stock Rock Traffic Control TV pages. */
+body.theme-great-aquarium {
+  --text: #fff8e1;
+  --muted: #e9ecd7;
+  --accent: #7dfff0;
+  --panel: #052a49ed;
+  --panel-today: #125379ed;
+  --line: #dbdfac78;
+  --tile: #052a4991;
+  --event: #052a49eb;
+  --event-faint: #052a49da;
+  --accent-ink: #052a49;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #28434c;
+  background-image:
+    linear-gradient(90deg, #1c2e3b45, transparent 60%, #1c2e3b45),
+    url("landscape.png");
+  background-repeat: no-repeat;
+  background-position: center, center top;
+  background-size: 100% 100%, auto 200vh;
+  image-rendering: pixelated;
+}
+body.theme-great-aquarium.screen-2 { background-position: center, center bottom; }
+body.theme-great-aquarium #app { gap: .6rem; image-rendering: auto; }
+body.theme-great-aquarium :is(.title, .range-title, .range-title span, .sh h3, .values .lbl, .values .txt) { font-family: inherit; }
+
+/* Header, clock and weather */
+body.theme-great-aquarium .hdr {
+  grid-template-columns: 1.15fr auto 1fr;
+  gap: 1.4rem;
+  min-height: 6.5rem;
+  padding: .55rem 1.05rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-left: .23rem solid var(--accent);
+  border-radius: .45rem;
+}
+body.theme-great-aquarium .brand { height: auto; }
+body.theme-great-aquarium .title { font-size: 3.15rem; line-height: 1.05; letter-spacing: -.045em; }
+body.theme-great-aquarium .title i { display: none; }
+body.theme-great-aquarium .title span { background: none; color: var(--text); }
+body.theme-great-aquarium .title b { color: var(--accent); }
+body.theme-great-aquarium .clock .time { font-size: 3.65rem; font-weight: 800; white-space: nowrap; }
+body.theme-great-aquarium .clock .date { font-size: 1.12rem; white-space: nowrap; }
+body.theme-great-aquarium .wx { gap: 1rem; }
+body.theme-great-aquarium .wx .n { font-size: .92rem; }
+body.theme-great-aquarium .wx i { color: var(--accent); }
+body.theme-great-aquarium .wx i.cool { color: var(--muted); }
+body.theme-great-aquarium .hdr.slim { grid-template-columns: 1fr auto; min-height: 0; padding-block: .65rem; }
+body.theme-great-aquarium .range-title { font-size: 2.5rem; }
+body.theme-great-aquarium .range-title span { font-size: 1.35rem; }
+body.theme-great-aquarium .hdr.slim .time { font-size: 2.1rem; }
+
+/* Ongoing events and calendar */
+body.theme-great-aquarium .strip .lbl,
+body.theme-great-aquarium .dow-row div {
+  color: var(--text);
+  text-shadow: 0 .06rem .24rem var(--accent-ink);
+}
+body.theme-great-aquarium .chip { background: var(--event); border-color: var(--c55); border-inline-start: .2rem solid var(--c); }
+body.theme-great-aquarium .cell {
+  position: relative;
+  background: var(--tile);
+  border: .08rem solid var(--line);
+  border-radius: .52rem;
+}
+body.theme-great-aquarium .cell.other-month { background: var(--panel); }
+body.theme-great-aquarium .cell.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-great-aquarium .dh { text-shadow: 0 .08rem .25rem var(--accent-ink); }
+body.theme-great-aquarium .dh .num { font-weight: 800; }
+body.theme-great-aquarium .dh .badge { color: var(--accent-ink); text-shadow: none; }
+body.theme-great-aquarium .past { opacity: .66; }
+
+/* Keep the Planning Center color on every event. */
+body.theme-great-aquarium :is(.ev, .sitem) {
+  background: var(--event);
+  border-left: .23rem solid var(--c);
+  border-radius: .23rem;
+}
+body.theme-great-aquarium .ev .n { font-weight: 650; }
+body.theme-great-aquarium .ev .t { color: var(--muted); }
+body.theme-great-aquarium .ev.allday { background: linear-gradient(var(--c22), var(--c22)), var(--event); }
+body.theme-great-aquarium :is(.ev, .sitem).faint { background: var(--event-faint); opacity: .72; }
+body.theme-great-aquarium .bar {
+  background: linear-gradient(var(--c55), var(--c55)), var(--event);
+  border-inline-start: .22rem solid var(--c);
+}
+body.theme-great-aquarium .bar.faint { opacity: .68; }
+body.theme-great-aquarium :is(.ev, .bar, .sitem).flag { box-shadow: inset 0 0 0 .12rem #f6ca6c; }
+body.theme-great-aquarium .body.more {
+  -webkit-mask-image: linear-gradient(#000 93%, transparent);
+  mask-image: linear-gradient(#000 93%, transparent);
+}
+
+/* Today and Tomorrow, plus the bottom-screen footer */
+body.theme-great-aquarium .sday { position: relative; background: var(--panel); border-color: var(--line); }
+body.theme-great-aquarium .sday.today { background: var(--panel-today); border-color: var(--accent); }
+body.theme-great-aquarium .sh h3 { font-size: 2.1rem; letter-spacing: -.035em; }
+body.theme-great-aquarium .empty { color: var(--muted); }
+body.theme-great-aquarium .upnext { background: var(--event); border-color: var(--line); }
+body.theme-great-aquarium .upnext.soon { background: #544934e6; border-color: #f6ca6c; }
+body.theme-great-aquarium .upnext.soon .lbl { color: #ffe2a2; }
+body.theme-great-aquarium .values {
+  padding: .42rem 2rem;
+  background: var(--panel);
+  border: .08rem solid var(--line);
+  border-radius: .42rem;
+}
+body.theme-great-aquarium .values .lbl { color: var(--text); }
+body.theme-great-aquarium .values .txt { color: var(--accent); }
+body.theme-great-aquarium #status { background: var(--panel); }
+
+/* Samwise and the arrival highlight. The hook only animates transform and opacity. */
+body.theme-great-aquarium .rtc-adventure-runner {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  width: 4.55rem;
+  height: 4.55rem;
+  pointer-events: none;
+}
+body.theme-great-aquarium .rtc-adventure-runner[hidden] { display: none; }
+body.theme-great-aquarium.slides-on .rtc-adventure-runner { display: none; }
+body.theme-great-aquarium .rtc-adventure-runner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+body.theme-great-aquarium .rtc-adventure-runner.run img { animation: great-aquarium-step .29s steps(1, end) infinite; }
+body.theme-great-aquarium .rtc-adventure-runner.arrive img { animation: great-aquarium-hop .48s steps(5, end) both; }
+body.theme-great-aquarium .rtc-adventure-runner.left .rtc-adventure-costume { transform: scaleX(-1); }
+body.theme-great-aquarium .rtc-adventure-costume { position: absolute; inset: 0; }
+body.theme-great-aquarium :is(.ev, .bar, .sitem).rtc-adventure-lit { position: relative; }
+body.theme-great-aquarium .rtc-adventure-lit::after {
+  content: "";
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  border: .12rem solid var(--accent);
+  border-radius: inherit;
+  box-shadow: inset 0 0 .65rem var(--accent);
+  pointer-events: none;
+  animation: great-aquarium-highlight 1.85s ease-out both;
+}
+body.theme-great-aquarium.slides-on .rtc-adventure-lit::after { display: none; }
+@keyframes great-aquarium-step {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-12%) rotate(5deg); }
+}
+@keyframes great-aquarium-hop { 35% { transform: translateY(-14%); } }
+@keyframes great-aquarium-highlight {
+  0%, 100% { opacity: 0; }
+  20%, 55% { opacity: .95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.theme-great-aquarium .rtc-adventure-runner { display: none; }
+  body.theme-great-aquarium .rtc-adventure-runner img,
+  body.theme-great-aquarium .rtc-adventure-effect,
+  body.theme-great-aquarium .rtc-adventure-effect::before,
+  body.theme-great-aquarium .rtc-adventure-effect::after { animation: none !important; }
+  body.theme-great-aquarium .rtc-adventure-lit::after { animation: none; box-shadow: none; }
+}
+
+body.theme-great-aquarium .rtc-adventure-runner {width:4.45vw;height:4.45vw;filter:drop-shadow(0 .1vw .08vw #160c20a8)}
+body.theme-great-aquarium .rtc-adventure-effect {display:block;position:absolute;inset:0}
+body.theme-great-aquarium .rtc-adventure-runner svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+body.theme-great-aquarium .rtc-adventure-runner :is(.cross,.at) {display:none}
+body.theme-great-aquarium .arrive :is(.cross,.at) {display:block}
+body.theme-great-aquarium .rtc-adventure-runner .cross {width:2.6vw;height:1.6vw;top:auto;bottom:0}
+body.theme-great-aquarium .rtc-adventure-runner .weed {width:1.65vw}
+body.theme-great-aquarium .run .rtc-adventure-costume {animation:great-aquarium-bob .32s steps(2) infinite}
+body.theme-great-aquarium .run img {animation:none}
+body.theme-great-aquarium .arrive img {animation:none}
+body.theme-great-aquarium .arrive .turn {transform-box:fill-box;transform-origin:center;animation:great-aquarium-roll 2s linear infinite}
+body.theme-great-aquarium .arrive .tool {transform-origin:17px 17px;animation:great-aquarium-fix .65s steps(5) infinite alternate}
+body.theme-great-aquarium .arrive .rise {animation:great-aquarium-up 1.25s linear infinite}
+body.theme-great-aquarium .arrive .lid {transform-origin:18px 18px;animation:great-aquarium-open .6s steps(6) forwards}
+body.theme-great-aquarium .arrive .break {animation:great-aquarium-swap 2.6s steps(1) both}
+body.theme-great-aquarium .arrive .bowl {animation:great-aquarium-swap 2.6s steps(1) reverse both}
+body.theme-great-aquarium .arrive:has(.break) .rtc-adventure-costume {animation:great-aquarium-sit 2.6s steps(1) both}
+body.theme-great-aquarium .rtc-adventure-costume:has(.pony) img {transform:translateY(-10%);clip-path:inset(0 0 30% 0)}
+body.theme-great-aquarium .run .leg {transform-origin:17px 19px;animation:great-aquarium-fix .17s steps(3) infinite alternate}
+@keyframes great-aquarium-bob {50%{translate:0 -6%}}
+@keyframes great-aquarium-roll {to{transform:rotate(360deg)}}
+@keyframes great-aquarium-fix {from{transform:rotate(-16deg)}to{transform:rotate(21deg)}}
+@keyframes great-aquarium-up {from{opacity:0}30%{opacity:1}to{opacity:0;transform:translate(2px,-9px)}}
+@keyframes great-aquarium-open {to{transform:rotate(-65deg)}}
+@keyframes great-aquarium-swap {0%{opacity:0}50%,100%{opacity:1}}
+@keyframes great-aquarium-sit {50%,100%{translate:0 11%;clip-path:inset(-20% -30% 11% -30%)}}

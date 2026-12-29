@@ -1,6 +1,6 @@
 # TV Themes: Quick Guide
 
-Rock Traffic Control has thirteen looks: **Original** (the dark navy calendar) plus twelve pixel-art scenes with Samwise: **Pixel Shire**, **Platform World**, **Orbital Hangar**, **Forest Village**, **Retro Airfield**, **Midnight Arcade**, **Lazy Beach**, **Deep Sea Station**, **Rainy Bookshop**, **Dinosaur Dig**, **Firefly Camp**, and **Christmas Village**. Your events, weather, and settings stay the same in every theme. Only the look changes.
+Rock Traffic Control has eighteen looks: **Original** (the dark navy calendar) plus seventeen pixel-art scenes with Samwise: **Pixel Shire**, **Platform World**, **Orbital Hangar**, **Forest Village**, **Retro Airfield**, **Midnight Arcade**, **Lazy Beach**, **Deep Sea Station**, **Rainy Bookshop**, **Dinosaur Dig**, **Firefly Camp**, **Christmas Village**, **The Grand Railway**, **The Great Aquarium**, **The Clockmaker’s Workshop**, **Saturday Morning Cartoons**, and **The Wild West**. Your events, weather, and settings stay the same in every theme. Only the look changes.
 
 ## Switching themes
 
@@ -14,7 +14,7 @@ Rock Traffic Control has thirteen looks: **Original** (the dark navy calendar) p
 Notes:
 - **Sundays:** the pixel themes use the Original look all day Sunday, so What's Happening Today keeps its layout and both TVs match. It comes back Monday.
 - **Photo slideshow:** looks the same in every theme.
-- **Banner image:** the pixel themes show the text title ("Rock Traffic **Control**") instead of an uploaded banner. Original still uses your banner.
+- **Banner image:** Pixel Shire, Platform World, Orbital Hangar, and Forest Village always show the text title ("Rock Traffic **Control**"). Every other theme uses your uploaded banner if you have one.
 - **The previews on the settings page show "right now."** On a Sunday or during slideshow hours they won't show the pixel themes. Use the test page below instead.
 
 ## Testing both TVs together (on the Mac)
