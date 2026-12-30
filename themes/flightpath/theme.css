@@ -82,3 +82,40 @@ body.theme-flightpath .values {border-top:.16rem solid var(--route)}
 body.theme-flightpath .tv1 .dh .num[data-rtc-month]::before {content:attr(data-rtc-month) " "}
 body.theme-flightpath .bar {text-shadow:none}
 body.theme-flightpath .tv1 .dh .num[data-rtc-month] ~ :not(.badge) {display:none}
+/* V2 | Continuous column lines from the date through the last event. */
+body.theme-flightpath {--rtc-rule:max(2px,.115rem);--rtc-grid:#849fc5;--rtc-date:#e5efff}
+body.theme-flightpath .weeks {gap:.43rem}
+body.theme-flightpath .week {
+  column-gap:0;
+  border:var(--rtc-rule) solid var(--rtc-grid);
+  border-top-color:#214e93;
+  background:#fff;
+}
+body.theme-flightpath .week .cell {
+  border:0;border-radius:0;opacity:1;
+  box-shadow:inset var(--rtc-rule) 0 var(--rtc-grid);
+  background:#fff;
+}
+body.theme-flightpath .week .cell:first-child {box-shadow:none}
+body.theme-flightpath .week .cell.other-month {background:#f3f6fb}
+body.theme-flightpath .week .cell.today {
+  background:#fff9da;
+  box-shadow:inset 0 0 0 var(--rtc-rule) #dba900;
+}
+body.theme-flightpath .week .dh {
+  margin:0;
+  background:var(--rtc-date);
+  border-bottom:var(--rtc-rule) solid #7896c1;
+  box-shadow:inset var(--rtc-rule) 0 var(--rtc-grid);
+}
+body.theme-flightpath .week .cell:first-child+.dh {box-shadow:none}
+body.theme-flightpath .week .cell.today+.dh {
+  background:var(--yellow);color:#061f50;border-bottom-color:#b48a00;
+}
+body.theme-flightpath .tv2 .week .dh {padding-inline:.6rem;color:#123e80}
+body.theme-flightpath .dow-row {column-gap:0;margin:0;border:var(--rtc-rule) solid #123e80;background:#123e80}
+body.theme-flightpath .dow-row div {color:white;padding:.32rem .6rem}
+body.theme-flightpath .dow-row div+div {border-left:var(--rtc-rule) solid #91afd8}
+body.theme-flightpath .week .body {padding-inline:.48rem}
+body.theme-flightpath .week .cell.today+.dh+.body .ev:not(.allday) {background:transparent}
+body.theme-flightpath .week .bar {background:linear-gradient(var(--c22),var(--c22)),white}

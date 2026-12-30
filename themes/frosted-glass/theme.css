@@ -65,3 +65,48 @@ body.theme-frosted-glass .sday.today .sitem.flag i {color:#ffed86}
 body.theme-frosted-glass .sday.today .sitem.flag {box-shadow:inset 0 0 0 .1rem #ffe889}
 body.theme-frosted-glass .sday .body:has(.sitem:nth-child(4)) .sitem {flex-direction:row;gap:.45rem}
 body.theme-frosted-glass .bar {text-shadow:none}
+/* V2 | Sky blue glass with aqua and periwinkle highlights. */
+body.theme-frosted-glass {
+  --muted:#284564;--text:#0b254b;--accent:#0042a5;
+  background:
+    url("waves.svg") center/100% 100% no-repeat,
+    radial-gradient(ellipse at 90% 5%,#75eee8,transparent 55%),
+    radial-gradient(ellipse at 8% 95%,#66d8ff,transparent 60%),
+    linear-gradient(130deg,#80c4ff,#b5ddff 38%,#8096ed);
+}
+body.theme-frosted-glass :is(.cell,.sday:not(.today),.wx) {
+  background:linear-gradient(150deg,#f1faffed,#cae7ffe6 65%,#b8dbffdf);
+  box-shadow:0 .22rem .65rem #003e8236,inset 0 .07rem .1rem #ffffffbb;
+  border-color:#e3f7ff;
+}
+body.theme-frosted-glass .week .cell.today {
+  background:linear-gradient(155deg,#bbf5ff,#8cd5ff);
+  box-shadow:inset 0 0 0 .17rem #0063cf,0 .28rem .75rem #14559f55;
+}
+body.theme-frosted-glass .week .dh {
+  color:#073678;
+  background:linear-gradient(115deg,#7cbcff6b,#5cdbea42);
+  border-radius:1.08rem 1.08rem 0 0;
+  border-bottom:.075rem solid #6ca9e3;
+}
+body.theme-frosted-glass .tv2 .dh {border-radius:.62rem .62rem 0 0}
+body.theme-frosted-glass .week .dh :is(.dow,.mon) {color:#14497b}
+body.theme-frosted-glass .week .cell.today+.dh {
+  background:linear-gradient(115deg,#0054c4,#0076b7);border-color:#0055b0;
+}
+body.theme-frosted-glass .week .cell.today+.dh :is(.num,.dow,.mon) {color:white}
+body.theme-frosted-glass .week .dh .badge {background:#78ffed}
+body.theme-frosted-glass :is(.ev,.bar,.chip,.sday:not(.today) .sitem) {
+  background:linear-gradient(var(--c22),var(--c22)),#f8fcff;
+  background:color-mix(in srgb,var(--c) 30%,#f7fcff);
+  border-left-width:.3rem;
+}
+body.theme-frosted-glass :is(.bar,.ev.allday) {background:color-mix(in srgb,var(--c) 38%,#fff)}
+body.theme-frosted-glass :is(.ev .t,.sday:not(.today) .st,.sday:not(.today) .sub,.chip small) {color:#152f4c}
+body.theme-frosted-glass .sday:not(.today) h3 {color:#004898}
+body.theme-frosted-glass .sday.today {background:url("waves.svg") center/100% 100%,linear-gradient(145deg,#0070ca,#0046b9 52%,#007ba8)}
+body.theme-frosted-glass .sday.today .sitem:before {background:#79ffeb}
+body.theme-frosted-glass .values {background:linear-gradient(105deg,#00469e,#005c92);border-radius:.7rem;padding:.32rem 1rem}
+body.theme-frosted-glass .values .lbl {color:white}
+body.theme-frosted-glass .values .txt {color:#96fff1}
+body.theme-frosted-glass :is(.dow-row div,.strip .lbl,.range-title span) {color:#0b335b}

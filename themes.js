@@ -86,11 +86,11 @@ window.RTC_THEMES = {
       css: 'themes/wild-west/theme.css', js: 'themes/wild-west/theme.js', sundays: false
     },
     {
-      id: 'frosted-glass', name: 'Frosted Glass', about: 'Bright and white, with rounded glass cards, soft blue waves, and a blue Today panel.',
+      id: 'frosted-glass', name: 'Frosted Glass', about: 'Sky blue and aqua, with rounded glass cards, soft waves, and a deep blue Today panel.',
       css: 'themes/frosted-glass/theme.css', js: 'themes/frosted-glass/theme.js', sundays: false
     },
     {
-      id: 'flightpath', name: 'Modern Airport', about: 'Clean white airport board. Each week is a flight path with a stop for every day.',
+      id: 'flightpath', name: 'Modern Airport', about: 'Clean white airport board with full grid lines and a yellow Today column. Each week is a flight path with a stop for every day.',
       css: 'themes/flightpath/theme.css', js: 'themes/flightpath/theme.js', sundays: false
     }
   ],
