@@ -84,6 +84,14 @@ window.RTC_THEMES = {
     {
       id: 'wild-west', name: 'The Wild West', about: 'Frontier town at sunset. Samwise rides a pony as a tumbleweed rolls past.',
       css: 'themes/wild-west/theme.css', js: 'themes/wild-west/theme.js', sundays: false
+    },
+    {
+      id: 'frosted-glass', name: 'Frosted Glass', about: 'Bright and white, with rounded glass cards, soft blue waves, and a blue Today panel.',
+      css: 'themes/frosted-glass/theme.css', js: 'themes/frosted-glass/theme.js', sundays: false
+    },
+    {
+      id: 'flightpath', name: 'Modern Airport', about: 'Clean white airport board. Each week is a flight path with a stop for every day.',
+      css: 'themes/flightpath/theme.css', js: 'themes/flightpath/theme.js', sundays: false
     }
   ],
   // Theme scripts register here: hooks[id] = { afterRender(ctx), stop() }

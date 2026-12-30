@@ -35,7 +35,7 @@ The whole settings page also lives in the dashboard's **Office TVs** tab. Differ
 | `common.js` | Shared code, default settings, and the fake preview events |
 | `config.js` | The Google script's web address. Blank = preview mode with fake events |
 | `apps-script/` | The Google side. Lives at script.google.com, copied here as a backup |
-| `themes.js`, `themes/` | TV themes (Original plus 17 pixel-art scenes). See THEME-GUIDE.md |
+| `themes.js`, `themes/` | TV themes (Original plus 17 pixel-art scenes and 2 white looks). See THEME-GUIDE.md |
 | `tv-pair.html` | Test page: both TVs stacked like the office wall |
 | `theme-kit/` | Starter kit for designing new themes in ChatGPT (zip it with `python3 tools/build-theme-kit.py`, preview server running) |
 
